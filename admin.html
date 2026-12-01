@@ -287,10 +287,9 @@
     // Secciones del inicio (las mismas claves que usa index.html)
     const SECTIONS = [
       ['black-friday', 'Ofertas'],
-      ['vendido-fijos', 'Lo más vendido · Fijos'],
-      ['vendido-ps3', 'Lo más vendido · PS3'],
-      ['vendido-ps4', 'Lo más vendido · PS4'],
     ];
+    // "Más vendidos" del inicio: 1 punto por clic en "Comprar por WhatsApp" + 5 por venta registrada
+    const scoreOf = g => (g.clicks || 0) + 5 * (g.sales || 0);
     const PLANS = ['Essential', 'Extra', 'Premium'];
     const MONTHS = [3, 12];
     const platColor = { PS5: '#1599ae', PS4: '#14899c', PS3: '#4a4f52' };
@@ -318,6 +317,7 @@
       if (/Email not confirmed/i.test(m)) return 'El correo todavía no está confirmado.';
       if (/Failed to fetch|NetworkError/i.test(m)) return 'Sin conexión. Revisá internet y probá de nuevo.';
       if (/relation .* does not exist|Could not find the table/i.test(m)) return 'Falta crear esta tabla en Supabase (archivo db/setup-2.sql).';
+      if (/add_sale|register_click/i.test(m)) return 'Falta actualizar la base en Supabase (archivo db/setup-5.sql).';
       if (/column .* does not exist|Could not find the '.*' column/i.test(m)) return 'Falta actualizar la base en Supabase (archivo db/setup-3.sql).';
       return m;
     };
@@ -442,6 +442,7 @@
       const noCover = visible.filter(x => !x.img), hidden = g.filter(x => !x.active);
       const pricesSet = store.prices.filter(x => x.price != null).length;
       const recent = [...g].sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at)).slice(0, 6);
+      const best = visible.filter(x => scoreOf(x) > 0).sort((a, b) => scoreOf(b) - scoreOf(a)).slice(0, 10);
       return `
         <div class="grid grid-cols-2 gap-3 md:grid-cols-4">
           ${stat('fa-gamepad', 'JUEGOS EN LA WEB', visible.length, '#productos')}
@@ -466,6 +467,13 @@
               ${noStock.slice(0, 6).map(x => `<li class="flex items-center gap-3 py-2.5">${thumb(x)}<div class="min-w-0 flex-1"><p class="truncate text-sm font-semibold">${esc(x.name)}</p>${platBadge(x.plat)}</div></li>`).join('') || '<li class="py-3 text-sm text-slate-500"><i class="fa-solid fa-circle-check mr-1.5 text-neon-cyan"></i>Todos los juegos tienen stock.</li>'}
             </ul>
             ${noStock.length > 6 ? `<a href="#inventario" class="mt-2 inline-block text-sm text-neon-cyan hover:underline">Ver los ${noStock.length}</a>` : ''}
+          </section>
+          <section class="rounded-2xl bg-night-800 p-5 ring-1 ring-white/5 lg:col-span-2">
+            <h2 class="font-display text-lg font-bold">Más vendidos</h2>
+            <p class="mt-1 text-xs text-slate-500">Así se ordena la sección del inicio: 1 punto por cada clic en "Comprar por WhatsApp" y 5 por cada venta que registres en Inventario.</p>
+            <ol class="mt-3 grid gap-x-6 divide-y divide-white/5 md:grid-cols-2 md:divide-y-0">
+              ${best.map((x, i) => `<li class="flex items-center gap-3 py-2.5"><span class="w-5 text-center font-display font-bold text-neon-cyan">${i + 1}</span>${thumb(x)}<div class="min-w-0 flex-1"><p class="truncate text-sm font-semibold">${esc(x.name)}</p><p class="text-xs text-slate-500">${x.sales || 0} ventas · ${x.clicks || 0} clics</p></div><span class="font-display font-bold">${scoreOf(x)} pts</span></li>`).join('') || '<li class="py-3 text-sm text-slate-500">Todavía no hay ventas ni clics. La sección del inicio aparece sola con el primer clic.</li>'}
+            </ol>
           </section>
         </div>
         <div class="mt-6 flex flex-wrap gap-3">
@@ -546,11 +554,11 @@
       $('list-count').textContent = `${list.length} de ${store.games.length} juegos · Los precios se guardan solos al salir del casillero.`;
       $('list').innerHTML = !list.length ? empty('No hay juegos que coincidan.') : `
         <div class="overflow-x-auto rounded-2xl bg-night-800 ring-1 ring-white/5">
-          <table class="w-full min-w-[860px] text-sm">
+          <table class="w-full min-w-[1000px] text-sm">
             <thead class="text-left text-xs text-slate-400">
               <tr class="border-b border-white/5">
                 <th class="p-3 w-10"><input type="checkbox" id="sel-all" class="h-4 w-4 accent-cyan-400" aria-label="Seleccionar todos" ${list.every(g => selected.has(g.id)) ? 'checked' : ''} /></th>
-                <th class="p-3">Juego</th><th class="p-3 w-32">Primaria</th><th class="p-3 w-32">Anterior</th><th class="p-3 w-16">Desc.</th><th class="p-3 w-32">Secundaria</th><th class="p-3 w-16">Stock</th><th class="p-3 w-16">Visible</th>
+                <th class="p-3">Juego</th><th class="p-3 w-32">Primaria</th><th class="p-3 w-32">Anterior</th><th class="p-3 w-16">Desc.</th><th class="p-3 w-32">Secundaria</th><th class="p-3 w-36" title="Tocá + cada vez que vendas el juego. Ordena la sección Más vendidos del inicio.">Ventas</th><th class="p-3 w-16">Stock</th><th class="p-3 w-16">Visible</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-white/5">
@@ -562,6 +570,7 @@
                 <td class="p-3"><input type="number" min="0" step="1" data-old="${g.id}" value="${g.old_price ?? ''}" placeholder="—" class="field field-sm" aria-label="Precio anterior de ${esc(g.name)}" /></td>
                 <td class="p-3 text-xs font-bold text-neon-cyan" data-off="${g.id}">${discountOf(g.price, g.old_price) ? '-' + discountOf(g.price, g.old_price) + '%' : ''}</td>
                 <td class="p-3">${g.plat === 'PS3' ? '<span class="text-xs text-slate-600">No aplica</span>' : `<input type="number" min="0" step="1" data-psec="${g.id}" value="${g.price_sec ?? ''}" placeholder="—" class="field field-sm" aria-label="Precio secundaria de ${esc(g.name)}" />`}</td>
+                <td class="p-3" data-sales-cell="${g.id}">${salesCell(g)}</td>
                 <td class="p-3">${switchEl('data-stock', g.id, g.in_stock, 'Hay stock')}</td>
                 <td class="p-3">${switchEl('data-active', g.id, g.active, 'Visible en la web')}</td>
               </tr>`).join('')}
@@ -570,6 +579,13 @@
         </div>`;
       drawBulk();
     };
+    const salesCell = g => `
+      <div class="flex items-center gap-1.5">
+        <button data-sale="${g.id}:-1" class="grid h-7 w-7 place-items-center rounded-md bg-night-700 hover:bg-night-600 disabled:opacity-40" ${g.sales ? '' : 'disabled'} title="Restar una venta" aria-label="Restar una venta de ${esc(g.name)}"><i class="fa-solid fa-minus text-[10px]"></i></button>
+        <span class="w-7 text-center font-display font-bold">${g.sales || 0}</span>
+        <button data-sale="${g.id}:1" class="grid h-7 w-7 place-items-center rounded-md bg-neon-cyan/20 text-neon-cyan hover:bg-neon-cyan/30" title="Registrar una venta" aria-label="Registrar una venta de ${esc(g.name)}"><i class="fa-solid fa-plus text-[10px]"></i></button>
+      </div>
+      <p class="mt-1 text-[10px] text-slate-500" title="Clics en Comprar por WhatsApp">${g.clicks || 0} clics</p>`;
     const drawBulk = () => {
       const b = $('bulk'); if (!b) return;
       b.classList.toggle('hidden', !selected.size); b.classList.toggle('flex', !!selected.size);
@@ -917,6 +933,14 @@
         if (error) return toast(friendly(error), true);
         data.forEach(row => { store.games[store.games.findIndex(g => g.id === row.id)] = row; });
         selected.clear(); drawInventory(); return toast(`${data.length} juegos actualizados`);
+      }
+      if (d.sale) {
+        const [id, n] = d.sale.split(':').map(Number), g = byId(store.games, id);
+        const { data, error } = await db.rpc('add_sale', { pid: id, n });
+        if (error) return toast(friendly(error), true);
+        g.sales = data;
+        document.querySelector(`[data-sales-cell="${id}"]`).innerHTML = salesCell(g);
+        return toast(n > 0 ? `Venta registrada · ${g.sales} en total` : 'Venta restada');
       }
       if ('newBanner' in d) return openBanner();
       if (d.editBanner) return openBanner(byId(store.banners, d.editBanner));

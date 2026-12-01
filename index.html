@@ -297,13 +297,9 @@
     const sections = {
       'black-friday': { key: 'black-friday', eyebrow: 'BLACK FRIDAY 🔥', title: '¡Antes que termine! 🕰️', end: null, accent: 'pink', items: [] },
     };
-    const groups = {
-      vendido: { eyebrow: 'LO MÁS VENDIDO', rows: [
-        { key: 'vendido-fijos', title: 'Fijos', sub: 'Los juegazos de siempre', color: '#1fb8cf', tag: 'TOP', items: [] },
-        { key: 'vendido-ps3', title: 'PS3', sub: 'Clásicos que marcan época', color: '#4a4f52', tag: 'PS3', items: [] },
-        { key: 'vendido-ps4', title: 'PS4', sub: 'Las mejores obras maestras', color: '#14899c', tag: 'TOP', items: [] },
-      ] },
-    };
+    // Más vendidos: se ordena solo por puntos (1 por clic en "Comprar por WhatsApp", 5 por venta registrada en el panel)
+    const TOP_HOME = 15, TOP_PAGE = 50;
+    const topSellers = () => allProducts.filter(p => p.score > 0 && p.stock).sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
 
     // ---------- Helpers ----------
     const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -386,37 +382,25 @@
         </div>`;
     });
 
-    // Secciones agrupadas con banner lateral (las filas sin juegos no se muestran)
-    Object.entries(groups).forEach(([key, g]) => {
-      const built = g.rows.filter(rw => rw.items.length).map(rw => ({ rw, r: row(rw.items, rw.tag) }));
-      document.getElementById(key).classList.toggle('hidden', !built.length);
-      if (!built.length) return;
-      const lead = built[0].rw.title ? null : built[0].r;
-      let html = `<div class="flex flex-wrap items-end justify-between gap-4">
-        <div><p class="text-xs font-semibold tracking-[.3em] text-neon-cyan">${g.eyebrow}</p>${g.title ? `<h2 class="font-display text-2xl sm:text-3xl font-bold">${g.title}</h2>` : ''}</div>
-        <div class="flex items-center gap-4">${countdownEl(g.end, '#22d3ee')}${lead ? rowControls(lead.id) : ''}</div></div>`;
-      built.forEach(({ rw, r }) => {
-        if (!rw.title) {
-          html += `<div class="mt-5">${r.html}</div>`;
-          return;
-        }
-        html += `
-          <div class="mt-5 grid gap-4 md:grid-cols-[220px_1fr] items-stretch">
-            <div class="relative overflow-hidden rounded-2xl p-6 flex md:flex-col justify-between items-center md:items-start gap-4" style="background:linear-gradient(160deg, ${rw.color}, #11141a 85%)">
-              <div>
-                <h3 class="font-display text-3xl font-bold leading-none">${rw.title}</h3>
-                <p class="mt-2 text-sm text-white/80">${rw.sub}</p>
-              </div>
-              <div class="flex flex-col gap-3 items-end md:items-start">
-                <a href="#" class="rounded-lg bg-white text-night-950 px-4 py-2 text-sm font-bold hover:bg-slate-200 whitespace-nowrap">Comprar ahora</a>
-                ${rowControls(r.id)}
-              </div>
-            </div>
-            <div class="min-w-0">${r.html}</div>
-          </div>`;
-      });
-      document.getElementById(key).innerHTML = html;
-    });
+    // Más vendidos (se oculta hasta que algún juego tenga puntos)
+    const top = topSellers().slice(0, TOP_HOME);
+    const vendidoEl = document.getElementById('vendido');
+    vendidoEl.classList.toggle('hidden', !top.length);
+    if (top.length) {
+      const r = row(top);
+      vendidoEl.innerHTML = `
+        <div class="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p class="text-xs font-semibold tracking-[.3em] text-neon-cyan">LO MÁS VENDIDO</p>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold">Más vendidos</h2>
+          </div>
+          <div class="flex items-center gap-4">
+            <a href="#mas-vendidos" class="text-sm font-semibold text-neon-cyan hover:underline whitespace-nowrap">Ver todos <i class="fa-solid fa-arrow-right ml-1 text-xs"></i></a>
+            ${rowControls(r.id)}
+          </div>
+        </div>
+        <div class="mt-5">${r.html}</div>`;
+    }
     renderOffers();
     tick();
     };
@@ -693,6 +677,15 @@
       </div>
       <div class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">${reviewsHtml()}</div>`;
 
+    const bestView = () => {
+      const items = topSellers().slice(0, TOP_PAGE);
+      return viewHeader('Más vendidos', '<i class="fa-solid fa-fire text-neon-cyan"></i> Más vendidos',
+        items.length ? 'Los juegos que más eligen nuestros clientes.' : 'Todavía no hay ventas registradas.', '#22d3ee') + `
+        <div class="mt-8 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+          ${items.map(p => card(p, p.tag, true)).join('')}
+        </div>`;
+    };
+
     const offersView = () => viewHeader('Ofertas', '<i class="fa-solid fa-tag text-neon-cyan"></i> Ofertas activas',
       `${offers.length} juegos con descuento, hasta -${maxOff}%`, '#22d3ee') + `
       <div class="mt-8 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
@@ -798,7 +791,7 @@
               ${a.ask
                 ? `<a href="${waLink(`Hola, quiero consultar stock y precio de ${withPlat(p)} en cuenta secundaria`)}" target="_blank" rel="noopener" class="mt-5 flex items-center justify-center gap-2 rounded-xl grad py-3.5 font-bold text-night-950 hover:brightness-110"><i class="fa-brands fa-whatsapp text-xl"></i>Consultar stock por WhatsApp</a>`
                 : p.stock
-                ? `<a href="${waLink(buyMsg(p, a))}" target="_blank" rel="noopener" class="mt-5 flex items-center justify-center gap-2 rounded-xl grad py-3.5 font-bold text-night-950 hover:brightness-110"><i class="fa-brands fa-whatsapp text-xl"></i>Comprar por WhatsApp</a>`
+                ? `<a href="${waLink(buyMsg(p, a))}" data-buy="${p.id}" target="_blank" rel="noopener" class="mt-5 flex items-center justify-center gap-2 rounded-xl grad py-3.5 font-bold text-night-950 hover:brightness-110"><i class="fa-brands fa-whatsapp text-xl"></i>Comprar por WhatsApp</a>`
                 : `<a href="${waLink(`Hola, quiero saber cuándo vuelve a haber stock de ${withPlat(p)}`)}" target="_blank" rel="noopener" class="mt-5 flex items-center justify-center gap-2 rounded-xl bg-night-700 py-3.5 font-bold text-white ring-1 ring-white/10 hover:bg-night-600"><i class="fa-brands fa-whatsapp text-xl"></i>Avisame cuando haya stock</a>`}
               <p class="mt-3 text-center text-xs text-slate-500">Te respondemos por WhatsApp con los datos para pagar. Pagás con transferencia o Mercado Pago.</p>
             </div>
@@ -853,7 +846,7 @@
       viewEl.querySelector(`[data-acct="${acct}"]`).focus();
     });
 
-    const views = { ofertas: offersView, ps3: () => consoleView('PS3'), ps4: () => consoleView('PS4'), ps5: () => consoleView('PS5'), 'playstation-plus': plusView, opiniones: opinionsView };
+    const views = { ofertas: offersView, 'mas-vendidos': bestView, ps3: () => consoleView('PS3'), ps4: () => consoleView('PS4'), ps5: () => consoleView('PS5'), 'playstation-plus': plusView, opiniones: opinionsView };
     const homeEl = document.getElementById('home'), viewEl = document.getElementById('view');
     const viewFor = key => views[key]
       || (key.startsWith('buscar/') ? () => searchView(key.slice(7)) : null)
@@ -1047,6 +1040,20 @@
       offSec: r.old_price_sec > r.price_sec && r.price_sec != null ? Math.round((1 - r.price_sec / r.old_price_sec) * 100) : 0,
       desc: r.description || '',
       genre: r.genre || '', size: r.size || '', audio: r.audio_lang || '', texts: r.text_lang || '', localMp: r.local_mp ?? null,
+      score: (r.clicks || 0) + 5 * (r.sales || 0),
+    });
+    // Cada clic en "Comprar por WhatsApp" suma 1 punto al juego en "Más vendidos".
+    // Desde un mismo navegador cuenta una sola vez por juego cada 24 hs, para que recargar no infle el ranking.
+    document.addEventListener('click', e => {
+      const a = e.target.closest('[data-buy]');
+      if (!a) return;
+      const id = Number(a.dataset.buy), key = 'mefg-click-' + id;
+      try { if (Date.now() - Number(localStorage.getItem(key) || 0) < 864e5) return; localStorage.setItem(key, Date.now()); } catch (err) {}
+      fetch(`${SUPABASE_URL}/rest/v1/rpc/register_click`, {
+        method: 'POST', keepalive: true,
+        headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pid: id }),
+      }).catch(() => {});
     });
     const applyCatalog = ({ products, prices, banners, reviews: revs, settings }) => {
       if (settings) applySettings(settings);
@@ -1056,9 +1063,7 @@
         renderReviews();
       }
       allProducts = products.map(fromRow);
-      allProducts.forEach(p => { const rw = groups.vendido.rows.find(r => p.secs.includes(r.key)); p.tag = rw && rw.tag; });
       Object.values(sections).forEach(s => s.items = allProducts.filter(p => p.secs.includes(s.key)));
-      Object.values(groups).forEach(g => g.rows.forEach(rw => rw.items = allProducts.filter(p => p.secs.includes(rw.key))));
       Object.keys(psPrices).forEach(k => delete psPrices[k]);
       prices.forEach(r => { if (r.price != null) psPrices[`${r.plan}-${r.months}`] = r.price; });
       renderHome();
