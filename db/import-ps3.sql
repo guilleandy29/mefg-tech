@@ -11,7 +11,7 @@ delete from public.products
 where plat = 'PS3' and id in (33, 34, 35, 36, 37, 38);
 
 insert into public.products (name, plat, price, old_price, img, sort, active, in_stock, sections)
-select v.name, 'PS3', v.price, v.old_price, v.img, v.sort, true, true, '{}'
+select v.name, 'PS3', v.price, v.old_price::integer, v.img, v.sort, true, true, '{}'
 from (values
   ('Silent Hill HD Collection PS3', 16000, null, 'img/juegos/silent-hill-hd-collection-ps3.jpg', 1000),
   ('Worms Armageddon PS3', 20000, null, 'img/juegos/worms-armageddon-ps3.jpg', 1010),
