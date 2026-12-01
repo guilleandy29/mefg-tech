@@ -699,8 +699,7 @@
             <button data-del-banner="${b.id}" class="grid h-9 w-9 place-items-center rounded-lg bg-night-700 hover:bg-red-500/30" aria-label="Borrar banner"><i class="fa-solid fa-trash text-xs"></i></button>
           </div>
         </article>`).join('') || `<div class="md:col-span-2">${empty('No hay banners. Agregá uno.')}</div>`}
-      </div>
-      <p class="mt-6 rounded-xl bg-night-800 px-4 py-3 text-xs text-slate-400 ring-1 ring-white/5"><i class="fa-solid fa-circle-info mr-1.5 text-neon-cyan"></i>Después de estos banners aparecen los 2 de texto de Black Friday. Se pueden ocultar en <a href="#configuracion" class="text-neon-cyan hover:underline">Configuración</a>.</p>`;
+      </div>`;
 
     const bForm = $('banner-form'), bDlg = $('banner-dialog');
     let editingBanner = null, bannerUrl = '', bannerBlob = null;
@@ -873,11 +872,7 @@
           ${card('Black Friday',
             field('bf_eyebrow', 'Texto chico de arriba', s.bf_eyebrow, 'maxlength="40"') +
             field('bf_title', 'Título de la sección', s.bf_title, 'maxlength="60"') +
-            field('bf_end', 'Termina el', s.bf_end, 'type="datetime-local" style="color-scheme:dark"', 'Hora de Argentina. Si lo dejás vacío, no se muestra el contador.'))}
-          ${card('Carrusel del inicio', `
-            <label class="flex cursor-pointer items-center gap-3 text-sm"><input type="checkbox" name="text_slides" ${s.text_slides !== false ? 'checked' : ''} class="sr-only" /><span class="switch"></span>Mostrar los 2 banners de texto de Black Friday</label>
-            <p class="text-xs text-slate-500">"FC26 al precio más bajo" y "Las mejores rebajas del año". Aparecen después de los banners de imagen.</p>`)}
-          <div class="lg:col-span-2">
+            field('bf_end', 'Termina el', s.bf_end, 'type="datetime-local" style="color-scheme:dark"', 'Hora de Argentina. Si lo dejás vacío, no se muestra el contador.'))}          <div class="lg:col-span-2">
             <button class="rounded-xl grad px-6 py-3 font-bold text-night-950 hover:brightness-110 disabled:opacity-60"><i class="fa-solid fa-floppy-disk mr-1.5"></i>Guardar configuración</button>
           </div>
         </form>`;
@@ -891,9 +886,7 @@
         ...store.settings,
         whatsapp: wa, whatsapp_label: f.whatsapp_label.value.trim(), instagram: f.instagram.value.trim().replace(/^@/, ''),
         hours: f.hours.value.split('\n').map(x => x.trim()).filter(Boolean), hours_note: f.hours_note.value.trim(),
-        bf_eyebrow: f.bf_eyebrow.value.trim(), bf_title: f.bf_title.value.trim(), bf_end: f.bf_end.value || null,
-        text_slides: f.text_slides.checked,
-      };
+        bf_eyebrow: f.bf_eyebrow.value.trim(), bf_title: f.bf_title.value.trim(), bf_end: f.bf_end.value || null,      };
       btn.disabled = true;
       const { error } = await db.from('settings').upsert({ id: 1, data });
       btn.disabled = false;
