@@ -141,7 +141,7 @@
             </div>
             <p id="discount" class="mt-2 text-xs text-slate-400"></p>
           </div>
-          <div class="rounded-xl bg-night-950/60 p-3 ring-1 ring-white/5">
+          <div id="sec-box" class="rounded-xl bg-night-950/60 p-3 ring-1 ring-white/5">
             <p class="text-xs font-bold tracking-widest text-neon-cyan">CUENTA SECUNDARIA <span class="font-normal tracking-normal text-slate-500">(opcional)</span></p>
             <div class="mt-2 grid grid-cols-2 gap-3">
               <label class="block text-sm font-semibold">Precio
@@ -551,7 +551,7 @@
                 <td class="p-3"><input type="number" min="0" step="1" data-price="${g.id}" value="${g.price}" class="field field-sm" aria-label="Precio de ${esc(g.name)}" /></td>
                 <td class="p-3"><input type="number" min="0" step="1" data-old="${g.id}" value="${g.old_price ?? ''}" placeholder="—" class="field field-sm" aria-label="Precio anterior de ${esc(g.name)}" /></td>
                 <td class="p-3 text-xs font-bold text-neon-cyan" data-off="${g.id}">${discountOf(g.price, g.old_price) ? '-' + discountOf(g.price, g.old_price) + '%' : ''}</td>
-                <td class="p-3"><input type="number" min="0" step="1" data-psec="${g.id}" value="${g.price_sec ?? ''}" placeholder="—" class="field field-sm" aria-label="Precio secundaria de ${esc(g.name)}" /></td>
+                <td class="p-3">${g.plat === 'PS3' ? '<span class="text-xs text-slate-600">No aplica</span>' : `<input type="number" min="0" step="1" data-psec="${g.id}" value="${g.price_sec ?? ''}" placeholder="—" class="field field-sm" aria-label="Precio secundaria de ${esc(g.name)}" />`}</td>
                 <td class="p-3">${switchEl('data-stock', g.id, g.in_stock, 'Hay stock')}</td>
                 <td class="p-3">${switchEl('data-active', g.id, g.active, 'Visible en la web')}</td>
               </tr>`).join('')}
@@ -598,6 +598,9 @@
       $('discount-sec').innerHTML = gForm.price_sec.value ? discountText(gForm.price_sec, gForm.old_price_sec, '') : 'Sin precio: en la web aparece como "Consultar stock" por WhatsApp.';
     };
     ['price', 'old_price', 'price_sec', 'old_price_sec'].forEach(n => gForm[n].addEventListener('input', paintDiscount));
+    // PS3 no tiene cuentas secundarias: se ocultan esos campos
+    const paintPlat = () => { const p = gForm.querySelector('[name=plat]:checked'); $('sec-box').classList.toggle('hidden', !!p && p.value === 'PS3'); };
+    gForm.addEventListener('change', e => { if (e.target.name === 'plat') paintPlat(); });
     const openGame = g => {
       editingGame = g || null;
       gForm.reset(); formState(gForm, false);
@@ -616,7 +619,7 @@
       gForm.active.checked = g ? g.active : true;
       gForm.sort.value = g ? g.sort : (store.games.reduce((m, x) => Math.max(m, x.sort), 0) + 10);
       coverUrl = g ? g.img || '' : ''; coverBlob = null;
-      paintCover(); paintDiscount();
+      paintCover(); paintDiscount(); paintPlat();
       gDlg.showModal();
     };
     $('cover-file').addEventListener('change', async e => {
@@ -637,9 +640,10 @@
       try { if (coverBlob) img = await upload(coverBlob, '', name); }
       catch (err) { return formState(gForm, false, 'No se pudo subir la portada: ' + friendly(err)); }
       const num = input => input.value === '' ? null : Math.round(+input.value);
+      const plat = gForm.querySelector('[name=plat]:checked').value;
       const row = {
         name, price, old_price: old, img,
-        price_sec: num(gForm.price_sec), old_price_sec: num(gForm.old_price_sec),
+        price_sec: plat === 'PS3' ? null : num(gForm.price_sec), old_price_sec: plat === 'PS3' ? null : num(gForm.old_price_sec),
         description: gForm.description.value.trim() || null,
         genre: gForm.genre.value.trim() || null, size: gForm.size.value.trim() || null,
         audio_lang: gForm.audio_lang.value.trim() || null, text_lang: gForm.text_lang.value.trim() || null,

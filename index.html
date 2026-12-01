@@ -745,9 +745,9 @@
     const accounts = p => [
       { k: 'primaria', label: 'Cuenta primaria', tag: 'PERFIL PROPIO', price: p.price, old: p.old, off: p.off,
         info: 'Descargás el juego y jugás desde tu propio perfil de siempre, con tus trofeos y partidas guardadas.' },
-      // Sin precio cargado, la secundaria aparece igual pero como "Consultar stock"
-      { k: 'secundaria', label: 'Cuenta secundaria', tag: 'EL MENOR PRECIO', price: p.priceSec, old: p.priceSec != null ? p.oldSec : 0, off: p.priceSec != null ? p.offSec : 0,
-        ask: p.priceSec == null, info: 'Jugás el juego completo desde el perfil que te damos. Es la opción más económica.' },
+      // PS3 no tiene cuentas secundarias. En el resto, sin precio cargado aparece como "Consultar stock"
+      ...(p.plat === 'PS3' ? [] : [{ k: 'secundaria', label: 'Cuenta secundaria', tag: 'EL MENOR PRECIO', price: p.priceSec, old: p.priceSec != null ? p.oldSec : 0, off: p.priceSec != null ? p.offSec : 0,
+        ask: p.priceSec == null, info: 'Jugás el juego completo desde el perfil que te damos. Es la opción más económica.' }]),
     ];
     const spec = (icon, label, value) => value ? `<li><i class="fa-solid ${icon} fa-fw mr-1.5 text-neon-cyan"></i><b class="text-white">${label}:</b> ${esc(value)}</li>` : '';
     const withPlat = p => p.name.includes(p.plat) ? p.name : `${p.name} (${p.plat})`; // evita "GTA V PS5 (PS5)"
