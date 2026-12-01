@@ -168,6 +168,10 @@
           <label class="block text-sm font-semibold">Peso
             <input name="size" maxlength="20" placeholder="212 GB" class="field mt-1.5" />
           </label>
+          <label class="block text-sm font-semibold">Fecha de estreno
+            <input name="release_date" type="date" class="field mt-1.5" style="color-scheme:dark" />
+            <span class="mt-1 block text-xs font-normal text-slate-500">Si salió hace menos de 2 meses, aparece en "Últimos estrenos" del inicio.</span>
+          </label>
           <label class="block text-sm font-semibold">Multijugador local
             <select name="local_mp" class="field mt-1.5"><option value="">No mostrar</option><option value="true">Sí</option><option value="false">No</option></select>
           </label>
@@ -317,6 +321,7 @@
       if (/Email not confirmed/i.test(m)) return 'El correo todavía no está confirmado.';
       if (/Failed to fetch|NetworkError/i.test(m)) return 'Sin conexión. Revisá internet y probá de nuevo.';
       if (/relation .* does not exist|Could not find the table/i.test(m)) return 'Falta crear esta tabla en Supabase (archivo db/setup-2.sql).';
+      if (/release_date/i.test(m)) return 'Falta actualizar la base en Supabase (archivo db/setup-6.sql).';
       if (/add_sale|register_click/i.test(m)) return 'Falta actualizar la base en Supabase (archivo db/setup-5.sql).';
       if (/column .* does not exist|Could not find the '.*' column/i.test(m)) return 'Falta actualizar la base en Supabase (archivo db/setup-3.sql).';
       return m;
@@ -640,6 +645,7 @@
       gForm.description.value = g && g.description ? g.description : '';
       ['genre', 'size', 'audio_lang', 'text_lang'].forEach(n => gForm[n].value = g && g[n] ? g[n] : '');
       gForm.local_mp.value = g && g.local_mp != null ? String(g.local_mp) : '';
+      gForm.release_date.value = g && g.release_date ? g.release_date : '';
       gForm.querySelectorAll('[name=sections]').forEach(c => c.checked = g ? g.sections.includes(c.value) : false);
       gForm.in_stock.checked = g ? g.in_stock : true;
       gForm.active.checked = g ? g.active : true;
@@ -674,6 +680,7 @@
         genre: gForm.genre.value.trim() || null, size: gForm.size.value.trim() || null,
         audio_lang: gForm.audio_lang.value.trim() || null, text_lang: gForm.text_lang.value.trim() || null,
         local_mp: gForm.local_mp.value === '' ? null : gForm.local_mp.value === 'true',
+        release_date: gForm.release_date.value || null,
         plat: gForm.querySelector('[name=plat]:checked').value,
         sections: [...gForm.querySelectorAll('[name=sections]:checked')].map(c => c.value),
         in_stock: gForm.in_stock.checked, active: gForm.active.checked,

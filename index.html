@@ -132,6 +132,7 @@
 
     <section id="black-friday" class="mt-12"></section>
     <section id="vendido" class="mt-14"></section>
+    <section id="estrenos-home" class="mt-14 hidden"></section>
 
     <!-- Opiniones -->
     <section class="mt-16">
@@ -300,6 +301,27 @@
     // Más vendidos: se ordena solo por puntos (1 por clic en "Comprar por WhatsApp", 5 por venta registrada en el panel)
     const TOP_HOME = 15, TOP_PAGE = 50;
     const topSellers = () => allProducts.filter(p => p.score > 0 && p.stock).sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
+    // Últimos estrenos: juegos con fecha de estreno de los últimos 2 meses (se cargan en el panel), del más nuevo al más viejo
+    const newReleases = () => {
+      const now = new Date(), from = new Date(now); from.setMonth(from.getMonth() - 2);
+      const iso = d => d.toLocaleDateString('sv', { timeZone: 'America/Argentina/Buenos_Aires' }); // AAAA-MM-DD en hora argentina
+      const lo = iso(from), hi = iso(now);
+      return allProducts.filter(p => p.released && p.released >= lo && p.released <= hi)
+        .sort((a, b) => b.released.localeCompare(a.released) || a.name.localeCompare(b.name));
+    };
+    // Encabezado de las filas del inicio con "Ver todos" y flechas
+    const rowSection = (eyebrow, title, href, r) => `
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p class="text-xs font-semibold tracking-[.3em] text-neon-cyan">${eyebrow}</p>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold">${title}</h2>
+        </div>
+        <div class="flex items-center gap-4">
+          <a href="${href}" class="text-sm font-semibold text-neon-cyan hover:underline whitespace-nowrap">Ver todos <i class="fa-solid fa-arrow-right ml-1 text-xs"></i></a>
+          ${rowControls(r.id)}
+        </div>
+      </div>
+      <div class="mt-5">${r.html}</div>`;
 
     // ---------- Helpers ----------
     const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -386,21 +408,12 @@
     const top = topSellers().slice(0, TOP_HOME);
     const vendidoEl = document.getElementById('vendido');
     vendidoEl.classList.toggle('hidden', !top.length);
-    if (top.length) {
-      const r = row(top);
-      vendidoEl.innerHTML = `
-        <div class="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p class="text-xs font-semibold tracking-[.3em] text-neon-cyan">LO MÁS VENDIDO</p>
-            <h2 class="font-display text-2xl sm:text-3xl font-bold">Más vendidos</h2>
-          </div>
-          <div class="flex items-center gap-4">
-            <a href="#mas-vendidos" class="text-sm font-semibold text-neon-cyan hover:underline whitespace-nowrap">Ver todos <i class="fa-solid fa-arrow-right ml-1 text-xs"></i></a>
-            ${rowControls(r.id)}
-          </div>
-        </div>
-        <div class="mt-5">${r.html}</div>`;
-    }
+    if (top.length) vendidoEl.innerHTML = rowSection('LO MÁS VENDIDO', 'Más vendidos', '#mas-vendidos', row(top));
+    // Últimos estrenos (se oculta si no hay juegos estrenados en los últimos 2 meses)
+    const fresh = newReleases().slice(0, TOP_HOME);
+    const freshEl = document.getElementById('estrenos-home');
+    freshEl.classList.toggle('hidden', !fresh.length);
+    if (fresh.length) freshEl.innerHTML = rowSection('RECIÉN SALIDOS', 'Últimos estrenos', '#estrenos', row(fresh));
     renderOffers();
     tick();
     };
@@ -686,6 +699,15 @@
         </div>`;
     };
 
+    const releasesView = () => {
+      const items = newReleases();
+      return viewHeader('Últimos estrenos', '<i class="fa-solid fa-star text-neon-cyan"></i> Últimos estrenos',
+        items.length ? 'Los juegos que salieron en los últimos 2 meses.' : 'No hay estrenos en los últimos 2 meses.', '#22d3ee') + `
+        <div class="mt-8 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+          ${items.map(p => card(p, p.tag, true)).join('')}
+        </div>`;
+    };
+
     const offersView = () => viewHeader('Ofertas', '<i class="fa-solid fa-tag text-neon-cyan"></i> Ofertas activas',
       `${offers.length} juegos con descuento, hasta -${maxOff}%`, '#22d3ee') + `
       <div class="mt-8 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
@@ -846,7 +868,7 @@
       viewEl.querySelector(`[data-acct="${acct}"]`).focus();
     });
 
-    const views = { ofertas: offersView, 'mas-vendidos': bestView, ps3: () => consoleView('PS3'), ps4: () => consoleView('PS4'), ps5: () => consoleView('PS5'), 'playstation-plus': plusView, opiniones: opinionsView };
+    const views = { ofertas: offersView, 'mas-vendidos': bestView, estrenos: releasesView, ps3: () => consoleView('PS3'), ps4: () => consoleView('PS4'), ps5: () => consoleView('PS5'), 'playstation-plus': plusView, opiniones: opinionsView };
     const homeEl = document.getElementById('home'), viewEl = document.getElementById('view');
     const viewFor = key => views[key]
       || (key.startsWith('buscar/') ? () => searchView(key.slice(7)) : null)
@@ -1041,6 +1063,7 @@
       desc: r.description || '',
       genre: r.genre || '', size: r.size || '', audio: r.audio_lang || '', texts: r.text_lang || '', localMp: r.local_mp ?? null,
       score: (r.clicks || 0) + 5 * (r.sales || 0),
+      released: r.release_date || '',
     });
     // Cada clic en "Comprar por WhatsApp" suma 1 punto al juego en "Más vendidos".
     // Desde un mismo navegador cuenta una sola vez por juego cada 24 hs, para que recargar no infle el ranking.
