@@ -224,7 +224,7 @@
         <select name="link" class="field mt-1.5">
           <option value="">No lleva a ningún lado</option>
           <option value="#ofertas">Ofertas activas</option>
-          <option value="#black-friday">Black Friday</option>
+          <option value="#black-friday">Ofertas (sección con cuenta regresiva)</option>
           <option value="#vendido">Lo más vendido</option>
           <option value="#playstation-plus">PlayStation Plus</option>
           <option value="#ps5">Juegos de PS5</option>
@@ -286,7 +286,7 @@
 
     // Secciones del inicio (las mismas claves que usa index.html)
     const SECTIONS = [
-      ['black-friday', 'Black Friday'],
+      ['black-friday', 'Ofertas'],
       ['vendido-fijos', 'Lo más vendido · Fijos'],
       ['vendido-ps3', 'Lo más vendido · PS3'],
       ['vendido-ps4', 'Lo más vendido · PS4'],
@@ -403,7 +403,7 @@
       testimonios: { icon: 'fa-comment-dots', label: 'Testimonios', sub: 'Las opiniones de clientes que se ven en la web.' },
       'ps-plus': { icon: 'fa-brands fa-playstation', label: 'PlayStation Plus', sub: 'Precios de los planes.' },
       exportar: { icon: 'fa-file-arrow-down', label: 'Exportar CSV', sub: 'Descargá los datos para abrirlos en Excel.' },
-      configuracion: { icon: 'fa-gear', label: 'Configuración', sub: 'Contacto, horarios y Black Friday.' },
+      configuracion: { icon: 'fa-gear', label: 'Configuración', sub: 'Contacto, horarios y ofertas.' },
     };
     $('nav').innerHTML = Object.entries(PAGES).map(([k, p]) => `
       <a href="#${k}" data-page="${k}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-300 hover:bg-white/5 hover:text-white aria-[current=page]:bg-neon-cyan aria-[current=page]:text-night-950 aria-[current=page]:font-semibold">
@@ -869,7 +869,7 @@
             <label class="block text-sm font-semibold">Horarios <span class="font-normal text-slate-500">(uno por renglón)</span>
               <textarea name="hours" rows="3" class="field mt-1.5 resize-y">${esc((s.hours || []).join('\n'))}</textarea>
             </label>` + field('hours_note', 'Aclaración', s.hours_note))}
-          ${card('Black Friday',
+          ${card('Ofertas',
             field('bf_eyebrow', 'Texto chico de arriba', s.bf_eyebrow, 'maxlength="40"') +
             field('bf_title', 'Título de la sección', s.bf_title, 'maxlength="60"') +
             field('bf_end', 'Termina el', s.bf_end, 'type="datetime-local" style="color-scheme:dark"', 'Hora de Argentina. Si lo dejás vacío, no se muestra el contador.'))}          <div class="lg:col-span-2">
