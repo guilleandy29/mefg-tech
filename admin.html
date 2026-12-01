@@ -367,9 +367,19 @@
 
     // ---------- Datos ----------
     const store = { games: null, banners: null, reviews: null, prices: null, settings: null };
+    // Supabase entrega como máximo 1000 filas por pedido: los juegos se piden de a páginas
+    const allGames = async () => {
+      const data = [];
+      for (let from = 0; ; from += 1000) {
+        const res = await db.from('products').select('*').order('sort').order('id').range(from, from + 999);
+        if (res.error) return res;
+        data.push(...res.data);
+        if (res.data.length < 1000) return { data, error: null };
+      }
+    };
     const loadAll = async () => {
       const [g, b, r, p, s] = await Promise.all([
-        db.from('products').select('*').order('sort').order('id'),
+        allGames(),
         db.from('banners').select('*').order('sort').order('id'),
         db.from('reviews').select('*').order('date', { ascending: false }).order('id', { ascending: false }),
         db.from('ps_prices').select('*'),
