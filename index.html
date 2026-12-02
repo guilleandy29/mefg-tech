@@ -130,7 +130,6 @@
       <p class="py-10 text-center text-sm text-slate-400"><i class="fa-solid fa-spinner fa-spin mr-2 text-neon-cyan"></i>Cargando juegos…</p>
     </section>
 
-    <section id="black-friday" class="mt-12"></section>
     <section id="vendido" class="mt-14"></section>
     <section id="estrenos-home" class="mt-14 hidden"></section>
     <section id="ps3-home" class="mt-14 hidden"></section>
@@ -388,6 +387,7 @@
     // Secciones con contador
     Object.entries(sections).forEach(([key, s]) => {
       const el = document.getElementById(key);
+      if (!el) return; // la fila de Ofertas con contador se sacó del inicio: las ofertas se ven en "Ofertas activas"
       el.classList.toggle('hidden', !s.items.length);
       if (!s.items.length) return;
       const color = accents[s.accent];
@@ -476,6 +476,7 @@
     // ---------- Ofertas activas ----------
     // Todos los juegos con descuento y con stock, del mayor al menor descuento
     let offers = [], maxOff = 0;
+    let offersTitle = 'OFERTAS ACTIVAS'; // se cambia en el panel (Configuración → Ofertas → título chico)
     const offerCard = (p, hidden) => `
       <div class="w-[150px] sm:w-[170px] shrink-0 pr-3" ${hidden ? 'aria-hidden="true"' : ''}>
         <a href="#juego/${p.id}" ${hidden ? 'tabindex="-1"' : ''} class="group block rounded-xl overflow-hidden bg-night-800 ring-1 ring-white/10 hover:ring-neon-cyan transition" title="${esc(p.name)}">
@@ -508,7 +509,7 @@
       offersEl.innerHTML = `
         <div class="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p class="flex items-center gap-2 text-xs font-semibold tracking-[.3em] text-neon-cyan"><i class="fa-solid fa-tag"></i> OFERTAS ACTIVAS</p>
+            <p class="flex items-center gap-2 text-xs font-semibold tracking-[.3em] text-neon-cyan"><i class="fa-solid fa-tag"></i> ${offersTitle}</p>
             <h2 class="font-display text-2xl sm:text-3xl font-bold">Descuentos hasta <span class="grad-text">-${maxOff}%</span></h2>
           </div>
           <a href="#ofertas" class="flex items-center gap-2 rounded-lg grad px-4 py-2 text-sm font-bold text-night-950 hover:brightness-110">Ver todas <i class="fa-solid fa-arrow-right text-xs"></i></a>
@@ -910,7 +911,7 @@
         window.scrollTo(0, 0);
       } else {
         viewEl.classList.add('hidden'); homeEl.classList.remove('hidden');
-        const target = key && document.getElementById(key);
+        const target = key && document.getElementById(key === 'black-friday' ? 'ofertas-activas' : key); // banners viejos
         if (target) target.scrollIntoView(); else window.scrollTo(0, 0);
       }
     };
@@ -1058,7 +1059,7 @@
       if (Array.isArray(s.hours)) document.getElementById('hours').innerHTML = s.hours.filter(Boolean).map(h => `<p>${esc(h)}</p>`).join('');
       if (s.hours_note !== undefined) document.getElementById('hours-note').textContent = s.hours_note;
       const bf = sections['black-friday'];
-      if (s.bf_eyebrow) bf.eyebrow = esc(s.bf_eyebrow);
+      if (s.bf_eyebrow) bf.eyebrow = offersTitle = esc(s.bf_eyebrow);
       if (s.bf_title) bf.title = esc(s.bf_title);
       bf.end = s.bf_end ? new Date(s.bf_end + ':00-03:00').getTime() || null : null; // hora de Argentina
       setupHero();

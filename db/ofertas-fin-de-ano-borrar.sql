@@ -143,4 +143,5 @@ from (values
 ) as v(name, plat, old)
 where p.name = v.name and p.plat = v.plat;
 
-update public.settings set data = data - 'bf_end' where id = 1;
+-- El título de las ofertas del inicio vuelve a "OFERTAS ACTIVAS"
+update public.settings set data = data - 'bf_end' - 'bf_eyebrow' where id = 1;
