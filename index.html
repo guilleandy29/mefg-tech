@@ -300,6 +300,13 @@
     };
     // Más vendidos: se ordena solo por puntos (1 por clic en "Comprar por WhatsApp", 5 por venta registrada en el panel)
     const TOP_HOME = 15, TOP_PAGE = 50;
+    // Los 30 PS3 más populares para la vidriera de PS3 del inicio (ids de la tabla products)
+    // GTA 5, The Last of Us, Red Dead Redemption, God of War Collection, Gran Turismo 6, FIFA 18, PES 2018, FIFA 19,
+    // Uncharted 2, Uncharted Dual Pack, Mortal Kombat Komplete, GTA 4, GTA San Andreas, AC4 Black Flag, AC2,
+    // Batman Arkham City, CoD MW2, CoD Black Ops 2, CoD Black Ops, Battlefield 4, RE6, RE4, Minecraft, MGS V,
+    // Naruto Storm Revolution, DB Xenoverse, Injustice Ultimate, NBA 2K18, Far Cry 3, Tekken Tag 2
+    const PS3_POPULAR = [1240, 1276, 1203, 968, 925, 1096, 1265, 1012, 1137, 894, 955, 931, 1237, 978, 1193,
+      1026, 892, 1174, 1108, 884, 1032, 1055, 1046, 1100, 1156, 1132, 1206, 1136, 1069, 941];
     const topSellers = () => allProducts.filter(p => p.score > 0 && p.stock).sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
     // Últimos estrenos: juegos con fecha de estreno de los últimos 2 meses (se cargan en el panel), del más nuevo al más viejo
     const newReleases = () => {
@@ -415,12 +422,16 @@
     const freshEl = document.getElementById('estrenos-home');
     freshEl.classList.toggle('hidden', !fresh.length);
     if (fresh.length) freshEl.innerHTML = rowSection('RECIÉN SALIDOS', 'Últimos estrenos', '#estrenos', row(fresh));
-    // Vidriera fija de PS3: la frase a la izquierda y los juegos de PS3 (primero los más vendidos) a la derecha
-    const ps3 = allProducts.filter(p => p.plat === 'PS3' && p.stock).sort((a, b) => b.score - a.score).slice(0, TOP_HOME);
+    // Vidriera fija de PS3: la frase a la izquierda y los 30 PS3 más populares girando a la derecha.
+    // Los que más se venden en la tienda van primero; si alguno de la lista falta, se completa con otros PS3.
+    const byId = new Map(allProducts.map(p => [p.id, p]));
+    const ps3Pop = PS3_POPULAR.map(id => byId.get(id)).filter(p => p && p.plat === 'PS3' && p.stock);
+    const ps3 = [...ps3Pop, ...allProducts.filter(p => p.plat === 'PS3' && p.stock && !ps3Pop.includes(p))]
+      .slice(0, 30).sort((a, b) => b.score - a.score);
     const ps3El = document.getElementById('ps3-home');
     ps3El.classList.toggle('hidden', !ps3.length);
     if (ps3.length) {
-      const r = row(ps3);
+      const ps3Card = (p, hidden) => `<div class="pr-4" ${hidden ? 'aria-hidden="true"' : ''}>${card(p)}</div>`;
       ps3El.innerHTML = `
         <div class="relative overflow-hidden rounded-3xl bg-night-900 ring-1 ring-white/5 p-5 sm:p-6 flex flex-col md:flex-row md:items-center gap-6" style="background-image:radial-gradient(circle at 0% 50%, #22d3ee22, transparent 40%)">
           <div class="absolute inset-0 grid-bg pointer-events-none"></div>
@@ -428,9 +439,8 @@
             <p class="font-display text-4xl font-bold text-neon-cyan">PS3</p>
             <h2 class="mt-2 font-display text-2xl font-bold leading-tight">${platTagline.PS3}</h2>
             <a href="#ps3" class="mt-5 inline-block rounded-lg grad px-5 py-2.5 text-sm font-bold uppercase tracking-wide text-night-950 hover:brightness-110">Comprar ahora</a>
-            <div class="mt-4 flex justify-center">${rowControls(r.id)}</div>
           </div>
-          <div class="relative min-w-0 flex-1">${r.html}</div>
+          <div class="relative min-w-0 flex-1">${marqueeRow(ps3, false, ps3Card)}</div>
         </div>`;
     }
     renderOffers();
@@ -492,10 +502,11 @@
           </div>
         </a>
       </div>`;
-    const marqueeRow = (items, rev) => `
+    // Fila que se mueve sola (se repite dos veces para que el giro no tenga cortes; se frena al pasar el mouse)
+    const marqueeRow = (items, rev, render = offerCard) => `
       <div class="marquee-wrap overflow-hidden">
         <div class="marquee ${rev ? 'rev' : ''} flex w-max" style="--dur:${Math.max(30, items.length * 4)}s">
-          ${items.map(p => offerCard(p)).join('')}${items.map(p => offerCard(p, true)).join('')}
+          ${items.map(p => render(p)).join('')}${items.map(p => render(p, true)).join('')}
         </div>
       </div>`;
     const renderOffers = () => {
