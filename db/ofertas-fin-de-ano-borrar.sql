@@ -1,7 +1,7 @@
 -- =====================================================================
 -- MEFG.TECH · Sacar las ofertas de fin de año (usar el 15/12)
 -- Pegar TODO este archivo en Supabase → SQL Editor → New query → Run.
--- Devuelve cada juego a su precio de siempre y borra los 6 que se agregaron solo por la oferta.
+-- Devuelve cada juego a su precio de siempre y lo saca de la sección Ofertas.
 -- =====================================================================
 
 update public.products p
@@ -117,14 +117,30 @@ from (values
 ) as v(id, old)
 where p.id = v.id;
 
-delete from public.products
-where 'black-friday' = any(sections) and (name, plat) in (values
-  ('DRAGON BALL: Sparking! ZERO - Edición Super Limit-Breaking NEO PS5', 'PS5'),
-  ('Hitman HD Enhanced Collection PS4', 'PS4'),
-  ('MLB The Show 26 PS5', 'PS5'),
-  ('Watch Dogs 1 + Watch Dogs 2 Gold Editions Bundle PS4', 'PS4'),
-  ('Watch Dogs 1 + Watch Dogs 2 Standard Editions Bundle PS4', 'PS4'),
-  ('WWE 2K26 Monday Night War Edition PS5', 'PS5')
-);
+-- Los 19 que se agregaron con la oferta quedan en la tienda a su precio base
+update public.products p
+set price = v.old, old_price = null, sections = array_remove(p.sections, 'black-friday')
+from (values
+  ('Demon Slayer -Kimetsu no Yaiba - The Hinokami Chronicles 2 Ultimate Edition PS4', 'PS4', 57353),
+  ('DRAGON QUEST VII Reimagined PS5', 'PS5', 52703),
+  ('Maneater Apex Edition PS4', 'PS4', 45000),
+  ('Mass Effect: Andromeda – Deluxe Recruit Edition PS4', 'PS4', 36538),
+  ('MXGP 2020 - The Official Motocross Videogame PS4', 'PS4', 26842),
+  ('MXGP 2020 - The Official Motocross Videogame PS5', 'PS5', 26842),
+  ('MXGP 26 - The Official Game PS5', 'PS5', 52821),
+  ('RIDE 5 - Special Edition PS5', 'PS5', 70833),
+  ('Sniper Ghost Warrior Contracts 2 - Deluxe Arsenal Edition PS4', 'PS4', 43125),
+  ('Sniper Ghost Warrior Contracts 2 Complete Edition PS4', 'PS4', 51333),
+  ('Sniper Ghost Warrior Contracts Full Arsenal Edition PS4', 'PS4', 43125),
+  ('Tennis World Tour 2 - Complete Edition PS5', 'PS5', 36538),
+  ('Undisputed - Championship Edition PS5', 'PS5', 70556),
+  ('DRAGON BALL: Sparking! ZERO - Edición Super Limit-Breaking NEO PS5', 'PS5', 71053),
+  ('Hitman HD Enhanced Collection PS4', 'PS4', 54000),
+  ('MLB The Show 26 PS5', 'PS5', 44565),
+  ('Watch Dogs 1 + Watch Dogs 2 Gold Editions Bundle PS4', 'PS4', 77895),
+  ('Watch Dogs 1 + Watch Dogs 2 Standard Editions Bundle PS4', 'PS4', 54000),
+  ('WWE 2K26 Monday Night War Edition PS5', 'PS5', 130682)
+) as v(name, plat, old)
+where p.name = v.name and p.plat = v.plat;
 
 update public.settings set data = data - 'bf_end' where id = 1;

@@ -1,8 +1,9 @@
 -- =====================================================================
--- MEFG.TECH · Descuentos de fin de año: 113 ofertas de PS4 y PS5 (hasta el 14/12/26)
+-- MEFG.TECH · Descuentos de fin de año: 126 ofertas de PS4 y PS5 (hasta el 14/12/26)
 -- Pegar TODO este archivo en Supabase → SQL Editor → New query → Run.
 -- Los juegos que ya están en el catálogo pasan al precio de oferta (primaria) y su precio
--- de siempre queda tachado. La secundaria no se toca. Los 6 que no estaban se agregan.
+-- de siempre queda tachado. La secundaria no se toca. Los 19 que no estaban se agregan
+-- al catálogo (precio base de Lion tachado) y quedan en la tienda después de las ofertas.
 -- Se puede volver a ejecutar. El 15/12 se sacan con db/ofertas-fin-de-ano-borrar.sql
 -- =====================================================================
 
@@ -121,15 +122,28 @@ from (values
 where p.id = v.id and p.price = v.old;
 
 insert into public.products (name, plat, price, old_price, price_sec, old_price_sec, genre, img, sort, active, in_stock, sections)
-select v.name, v.plat, v.price, null, null, null, v.genre, v.img, 5000, true, true, array['black-friday']
+select v.name, v.plat, v.price, v.old, null, null, null, v.img, 5000, true, true, array['black-friday']
 from (values
-  ('DRAGON BALL: Sparking! ZERO - Edición Super Limit-Breaking NEO PS5', 'PS5', 54000, 'Peleas', 'img/juegos/ps5/oferta-dragon-ball-sparking-zero-edicion-super-limit-breaking-neo-ps5.jpg'),
-  ('Hitman HD Enhanced Collection PS4', 'PS4', 13500, 'Acción', 'img/juegos/ps4/oferta-hitman-hd-enhanced-collection-ps4.jpg'),
-  ('MLB The Show 26 PS5', 'PS5', 20500, 'Deportes', 'img/juegos/ps5/oferta-mlb-the-show-26-ps5.jpg'),
-  ('Watch Dogs 1 + Watch Dogs 2 Gold Editions Bundle PS4', 'PS4', 14800, 'Acción', 'img/juegos/ps4/oferta-watch-dogs-1-watch-dogs-2-gold-editions-bundle-ps4.jpg'),
-  ('Watch Dogs 1 + Watch Dogs 2 Standard Editions Bundle PS4', 'PS4', 13500, 'Acción', 'img/juegos/ps4/oferta-watch-dogs-1-watch-dogs-2-standard-editions-bundle-ps4.jpg'),
-  ('WWE 2K26 Monday Night War Edition PS5', 'PS5', 57500, 'Deportes', 'img/juegos/ps5/oferta-wwe-2k26-monday-night-war-edition-ps5.jpg')
-) as v(name, plat, price, genre, img)
+  ('Demon Slayer -Kimetsu no Yaiba - The Hinokami Chronicles 2 Ultimate Edition PS4', 'PS4', 39000, 57353, 'img/juegos/ps4/demon-slayer-kimetsu-no-yaiba-the-hinokami-chronicles-2-ultimate-edition.webp'),
+  ('DRAGON QUEST VII Reimagined PS5', 'PS5', 39000, 52703, 'img/juegos/ps5/dragon-quest-vii-reimagined.webp'),
+  ('Maneater Apex Edition PS4', 'PS4', 11700, 45000, 'img/juegos/ps4/maneater-apex-edition.webp'),
+  ('Mass Effect: Andromeda – Deluxe Recruit Edition PS4', 'PS4', 9500, 36538, 'img/juegos/ps4/mass-effect-andromeda-deluxe-recruit-edition.webp'),
+  ('MXGP 2020 - The Official Motocross Videogame PS4', 'PS4', 5100, 26842, 'img/juegos/ps4/mxgp-2020-the-official-motocross-videogame.webp'),
+  ('MXGP 2020 - The Official Motocross Videogame PS5', 'PS5', 5100, 26842, 'img/juegos/ps5/mxgp-2020-the-official-motocross-videogame.webp'),
+  ('MXGP 26 - The Official Game PS5', 'PS5', 41200, 52821, 'img/juegos/ps5/mxgp-26-the-official-game.webp'),
+  ('RIDE 5 - Special Edition PS5', 'PS5', 17000, 70833, 'img/juegos/ps5/ride-5-special-edition.webp'),
+  ('Sniper Ghost Warrior Contracts 2 - Deluxe Arsenal Edition PS4', 'PS4', 6900, 43125, 'img/juegos/ps4/sniper-ghost-warrior-contracts-2-deluxe-arsenal-edition.webp'),
+  ('Sniper Ghost Warrior Contracts 2 Complete Edition PS4', 'PS4', 7700, 51333, 'img/juegos/ps4/sniper-ghost-warrior-contracts-2-complete-edition.webp'),
+  ('Sniper Ghost Warrior Contracts Full Arsenal Edition PS4', 'PS4', 6900, 43125, 'img/juegos/ps4/sniper-ghost-warrior-contracts-full-arsenal-edition.webp'),
+  ('Tennis World Tour 2 - Complete Edition PS5', 'PS5', 9500, 36538, 'img/juegos/ps5/tennis-world-tour-2-complete-edition.webp'),
+  ('Undisputed - Championship Edition PS5', 'PS5', 25400, 70556, 'img/juegos/ps5/undisputed-championship-edition.webp'),
+  ('DRAGON BALL: Sparking! ZERO - Edición Super Limit-Breaking NEO PS5', 'PS5', 54000, 71053, 'img/juegos/ps5/dragon-ball-sparking-zero-edicion-super-limit-breaking-neo.webp'),
+  ('Hitman HD Enhanced Collection PS4', 'PS4', 13500, 54000, 'img/juegos/ps4/hitman-hd-enhanced-collection.webp'),
+  ('MLB The Show 26 PS5', 'PS5', 20500, 44565, 'img/juegos/ps5/mlb-the-show-26.webp'),
+  ('Watch Dogs 1 + Watch Dogs 2 Gold Editions Bundle PS4', 'PS4', 14800, 77895, 'img/juegos/ps4/watch-dogs-1-watch-dogs-2-gold-editions-bundle.webp'),
+  ('Watch Dogs 1 + Watch Dogs 2 Standard Editions Bundle PS4', 'PS4', 13500, 54000, 'img/juegos/ps4/watch-dogs-1-watch-dogs-2-standard-editions-bundle.webp'),
+  ('WWE 2K26 Monday Night War Edition PS5', 'PS5', 57500, 130682, 'img/juegos/ps5/wwe-2k26-monday-night-war-edition.webp')
+) as v(name, plat, price, old, img)
 where not exists (select 1 from public.products p where p.name = v.name and p.plat = v.plat);
 
 -- Título y cuenta regresiva de la sección Ofertas
