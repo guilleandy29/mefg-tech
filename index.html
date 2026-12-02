@@ -133,6 +133,7 @@
     <section id="vendido" class="mt-14"></section>
     <section id="estrenos-home" class="mt-14 hidden"></section>
     <section id="ps3-home" class="mt-14 hidden"></section>
+    <section id="ps4-home" class="mt-8 hidden"></section>
 
     <!-- Opiniones -->
     <section class="mt-16">
@@ -300,13 +301,22 @@
     };
     // Más vendidos: se ordena solo por puntos (1 por clic en "Comprar por WhatsApp", 5 por venta registrada en el panel)
     const TOP_HOME = 15, TOP_PAGE = 50;
-    // Los 30 PS3 más populares para la vidriera de PS3 del inicio (ids de la tabla products)
-    // GTA 5, The Last of Us, Red Dead Redemption, God of War Collection, Gran Turismo 6, FIFA 18, PES 2018, FIFA 19,
-    // Uncharted 2, Uncharted Dual Pack, Mortal Kombat Komplete, GTA 4, GTA San Andreas, AC4 Black Flag, AC2,
-    // Batman Arkham City, CoD MW2, CoD Black Ops 2, CoD Black Ops, Battlefield 4, RE6, RE4, Minecraft, MGS V,
-    // Naruto Storm Revolution, DB Xenoverse, Injustice Ultimate, NBA 2K18, Far Cry 3, Tekken Tag 2
-    const PS3_POPULAR = [1240, 1276, 1203, 968, 925, 1096, 1265, 1012, 1137, 894, 955, 931, 1237, 978, 1193,
-      1026, 892, 1174, 1108, 884, 1032, 1055, 1046, 1100, 1156, 1132, 1206, 1136, 1069, 941];
+    // Los 30 más populares de cada consola para las vidrieras del inicio (ids de la tabla products)
+    const POPULAR = {
+      // GTA 5, The Last of Us, Red Dead Redemption, God of War Collection, Gran Turismo 6, FIFA 18, PES 2018, FIFA 19,
+      // Uncharted 2, Uncharted Dual Pack, Mortal Kombat Komplete, GTA 4, GTA San Andreas, AC4 Black Flag, AC2,
+      // Batman Arkham City, CoD MW2, CoD Black Ops 2, CoD Black Ops, Battlefield 4, RE6, RE4, Minecraft, MGS V,
+      // Naruto Storm Revolution, DB Xenoverse, Injustice Ultimate, NBA 2K18, Far Cry 3, Tekken Tag 2
+      PS3: [1240, 1276, 1203, 968, 925, 1096, 1265, 1012, 1137, 894, 955, 931, 1237, 978, 1193,
+        1026, 892, 1174, 1108, 884, 1032, 1055, 1046, 1100, 1156, 1132, 1206, 1136, 1069, 941],
+      // GTA V, Red Dead Redemption 2, The Last of Us Part II, The Last of Us Remastered, God of War, God of War Ragnarök,
+      // Spider-Man GOTY, Spider-Man Miles Morales, Uncharted Nathan Drake Collection, Horizon Zero Dawn, Ghost of Tsushima,
+      // Days Gone, EA FC 27, Gran Turismo 7, Mortal Kombat 11 Ultimate, Minecraft, Hogwarts Legacy, RE4 Remake, RE2 Remake,
+      // RE Village, CoD Modern Warfare, CoD Black Ops 6, DBZ Kakarot, NFS Heat, Batman Arkham Knight, AC Valhalla,
+      // Cyberpunk 2077, It Takes Two, Sekiro GOTY, Detroit Become Human
+      PS4: [1709, 1578, 1636, 1397, 1605, 1701, 2131, 1591, 1416, 1534, 1571, 1464, 1444, 1541, 2053,
+        1467, 1945, 1560, 1666, 2052, 1839, 1859, 1989, 1744, 1867, 1611, 1997, 1932, 1414, 2148],
+    };
     const topSellers = () => allProducts.filter(p => p.score > 0 && p.stock).sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
     // Últimos estrenos: juegos con fecha de estreno de los últimos 2 meses (se cargan en el panel), del más nuevo al más viejo
     const newReleases = () => {
@@ -422,27 +432,28 @@
     const freshEl = document.getElementById('estrenos-home');
     freshEl.classList.toggle('hidden', !fresh.length);
     if (fresh.length) freshEl.innerHTML = rowSection('RECIÉN SALIDOS', 'Últimos estrenos', '#estrenos', row(fresh));
-    // Vidriera fija de PS3: la frase a la izquierda y los 30 PS3 más populares girando a la derecha.
-    // Los que más se venden en la tienda van primero; si alguno de la lista falta, se completa con otros PS3.
+    // Vidrieras fijas por consola: la frase a la izquierda y los 30 más populares girando a la derecha.
+    // Los que más se venden en la tienda van primero; si alguno de la lista falta, se completa con otros de esa consola.
     const byId = new Map(allProducts.map(p => [p.id, p]));
-    const ps3Pop = PS3_POPULAR.map(id => byId.get(id)).filter(p => p && p.plat === 'PS3' && p.stock);
-    const ps3 = [...ps3Pop, ...allProducts.filter(p => p.plat === 'PS3' && p.stock && !ps3Pop.includes(p))]
-      .slice(0, 30).sort((a, b) => b.score - a.score);
-    const ps3El = document.getElementById('ps3-home');
-    ps3El.classList.toggle('hidden', !ps3.length);
-    if (ps3.length) {
-      const ps3Card = (p, hidden) => `<div class="pr-4" ${hidden ? 'aria-hidden="true"' : ''}>${card(p)}</div>`;
-      ps3El.innerHTML = `
+    const showcaseCard = (p, hidden) => `<div class="pr-4" ${hidden ? 'aria-hidden="true"' : ''}>${card(p)}</div>`;
+    Object.entries(POPULAR).forEach(([plat, ids], i) => {
+      const pop = ids.map(id => byId.get(id)).filter(p => p && p.plat === plat && p.stock);
+      const games = [...pop, ...allProducts.filter(p => p.plat === plat && p.stock && !pop.includes(p))]
+        .slice(0, 30).sort((a, b) => b.score - a.score);
+      const el = document.getElementById(plat.toLowerCase() + '-home');
+      el.classList.toggle('hidden', !games.length);
+      if (!games.length) return;
+      el.innerHTML = `
         <div class="relative overflow-hidden rounded-3xl bg-night-900 ring-1 ring-white/5 p-5 sm:p-6 flex flex-col md:flex-row md:items-center gap-6" style="background-image:radial-gradient(circle at 0% 50%, #22d3ee22, transparent 40%)">
           <div class="absolute inset-0 grid-bg pointer-events-none"></div>
           <div class="relative md:w-56 shrink-0 text-center">
-            <p class="font-display text-4xl font-bold text-neon-cyan">PS3</p>
-            <h2 class="mt-2 font-display text-2xl font-bold leading-tight">${platTagline.PS3}</h2>
-            <a href="#ps3" class="mt-5 inline-block rounded-lg grad px-5 py-2.5 text-sm font-bold uppercase tracking-wide text-night-950 hover:brightness-110">Comprar ahora</a>
+            <p class="font-display text-4xl font-bold text-neon-cyan">${plat}</p>
+            <h2 class="mt-2 font-display text-2xl font-bold leading-tight">${platTagline[plat]}</h2>
+            <a href="#${plat.toLowerCase()}" class="mt-5 inline-block rounded-lg grad px-5 py-2.5 text-sm font-bold uppercase tracking-wide text-night-950 hover:brightness-110">Comprar ahora</a>
           </div>
-          <div class="relative min-w-0 flex-1">${marqueeRow(ps3, false, ps3Card)}</div>
+          <div class="relative min-w-0 flex-1">${marqueeRow(games, i % 2 === 1, showcaseCard)}</div>
         </div>`;
-    }
+    });
     renderOffers();
     tick();
     };
@@ -552,7 +563,7 @@
       </div>`;
 
     // Frase de portada por consola: la consola en naranja arriba y la frase en blanco abajo
-    const platTagline = { PS3: 'Leyendas que nunca mueren' };
+    const platTagline = { PS3: 'Leyendas que nunca mueren', PS4: 'Los que no pueden faltar' };
     const consoleView = plat => {
       const items = allProducts.filter(p => p.plat === plat);
       const title = platTagline[plat]
