@@ -520,9 +520,14 @@
         </div>
       </div>`;
 
+    // Frase de portada por consola: la consola en naranja arriba y la frase en blanco abajo
+    const platTagline = { PS3: 'Leyendas que nunca mueren' };
     const consoleView = plat => {
       const items = allProducts.filter(p => p.plat === plat);
-      return viewHeader(plat, `<i class="fa-brands fa-playstation" style="color:${platColor[plat]}"></i> Juegos de ${plat}`,
+      const title = platTagline[plat]
+        ? `<span class="block text-[#ff9f1c]">${plat}</span><span class="block mt-1 leading-tight">${platTagline[plat]}</span>`
+        : `<i class="fa-brands fa-playstation" style="color:${platColor[plat]}"></i> Juegos de ${plat}`;
+      return viewHeader(plat, title,
         `${items.length} juegos disponibles`, platColor[plat]) + `
         <div class="mt-8 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
           ${items.map(p => card(p, p.tag, true)).join('')}
