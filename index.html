@@ -525,7 +525,7 @@
     const consoleView = plat => {
       const items = allProducts.filter(p => p.plat === plat);
       const title = platTagline[plat]
-        ? `<span class="block text-[#ff9f1c]">${plat}</span><span class="block mt-1 leading-tight">${platTagline[plat]}</span>`
+        ? `<span class="block text-neon-cyan">${plat}</span><span class="block mt-1 leading-tight">${platTagline[plat]}</span>`
         : `<i class="fa-brands fa-playstation" style="color:${platColor[plat]}"></i> Juegos de ${plat}`;
       return viewHeader(plat, title,
         `${items.length} juegos disponibles`, platColor[plat]) + `
