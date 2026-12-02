@@ -133,6 +133,7 @@
     <section id="black-friday" class="mt-12"></section>
     <section id="vendido" class="mt-14"></section>
     <section id="estrenos-home" class="mt-14 hidden"></section>
+    <section id="ps3-home" class="mt-14 hidden"></section>
 
     <!-- Opiniones -->
     <section class="mt-16">
@@ -414,6 +415,24 @@
     const freshEl = document.getElementById('estrenos-home');
     freshEl.classList.toggle('hidden', !fresh.length);
     if (fresh.length) freshEl.innerHTML = rowSection('RECIÉN SALIDOS', 'Últimos estrenos', '#estrenos', row(fresh));
+    // Vidriera fija de PS3: la frase a la izquierda y los juegos de PS3 (primero los más vendidos) a la derecha
+    const ps3 = allProducts.filter(p => p.plat === 'PS3' && p.stock).sort((a, b) => b.score - a.score).slice(0, TOP_HOME);
+    const ps3El = document.getElementById('ps3-home');
+    ps3El.classList.toggle('hidden', !ps3.length);
+    if (ps3.length) {
+      const r = row(ps3);
+      ps3El.innerHTML = `
+        <div class="relative overflow-hidden rounded-3xl bg-night-900 ring-1 ring-white/5 p-5 sm:p-6 flex flex-col md:flex-row md:items-center gap-6" style="background-image:radial-gradient(circle at 0% 50%, #22d3ee22, transparent 40%)">
+          <div class="absolute inset-0 grid-bg pointer-events-none"></div>
+          <div class="relative md:w-56 shrink-0 text-center">
+            <p class="font-display text-4xl font-bold text-neon-cyan">PS3</p>
+            <h2 class="mt-2 font-display text-2xl font-bold leading-tight">${platTagline.PS3}</h2>
+            <a href="#ps3" class="mt-5 inline-block rounded-lg grad px-5 py-2.5 text-sm font-bold uppercase tracking-wide text-night-950 hover:brightness-110">Comprar ahora</a>
+            <div class="mt-4 flex justify-center">${rowControls(r.id)}</div>
+          </div>
+          <div class="relative min-w-0 flex-1">${r.html}</div>
+        </div>`;
+    }
     renderOffers();
     tick();
     };
