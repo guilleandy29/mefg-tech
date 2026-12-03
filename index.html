@@ -71,6 +71,8 @@
         <li><a href="#ps4" data-nav="ps4" class="block my-2 px-3 py-2 rounded-lg hover:bg-white/5 whitespace-nowrap">PS4</a></li>
         <li><a href="#ps5" data-nav="ps5" class="block my-2 px-3 py-2 rounded-lg hover:bg-white/5 whitespace-nowrap">PS5</a></li>
         <li><a href="#playstation-plus" data-nav="playstation-plus" class="block my-2 px-3 py-2 rounded-lg hover:bg-white/5 whitespace-nowrap">PLAYSTATION PLUS</a></li>
+        <!-- Solo aparece cuando hay juegos con descuento (lo prende renderOffers) -->
+        <li id="nav-ofertas" class="hidden"><a href="#ofertas" data-nav="ofertas" class="block my-2 px-3 py-2 rounded-lg hover:bg-white/5 whitespace-nowrap">OFERTAS</a></li>
         <li><a href="#opiniones" data-nav="opiniones" class="block my-2 px-3 py-2 rounded-lg hover:bg-white/5 whitespace-nowrap">🎯 OPINIONES</a></li>
       </ul>
     </nav>
@@ -533,6 +535,7 @@
     maxOff = offers.length ? offers[0].off : 0;
     const offersEl = document.getElementById('ofertas-activas');
     offersEl.classList.toggle('hidden', !offers.length);
+    document.getElementById('nav-ofertas').classList.toggle('hidden', !offers.length);
     if (offers.length) {
       // Reparte las ofertas en dos filas alternadas
       const rowA = offers.filter((_, i) => i % 2 === 0), rowB = offers.filter((_, i) => i % 2 === 1);
