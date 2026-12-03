@@ -575,8 +575,10 @@
 
     // Frase de portada por consola: la consola en naranja arriba y la frase en blanco abajo
     const platTagline = { PS3: 'Leyendas que nunca mueren', PS4: 'Los que no pueden faltar', PS5: 'La nueva generación' };
+    // Orden alfabético para las páginas de PS3/PS4/PS5/Ofertas (sin importar mayúsculas ni tildes; "2" antes que "10")
+    const byName = list => [...list].sort((a, b) => a.name.localeCompare(b.name, 'es', { sensitivity: 'base', numeric: true }));
     const consoleView = plat => {
-      const items = allProducts.filter(p => p.plat === plat);
+      const items = byName(allProducts.filter(p => p.plat === plat));
       const title = platTagline[plat]
         ? `<span class="block text-neon-cyan">${plat}</span><span class="block mt-1 leading-tight">${platTagline[plat]}</span>`
         : `<i class="fa-brands fa-playstation" style="color:${platColor[plat]}"></i> Juegos de ${plat}`;
@@ -769,7 +771,7 @@
     const offersView = () => viewHeader('Ofertas', '<i class="fa-solid fa-tag text-neon-cyan"></i> Ofertas activas',
       `${offers.length} juegos con descuento, hasta -${maxOff}%`, '#22d3ee') + `
       <div class="mt-8 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-        ${offers.map(p => card(p, p.tag, true)).join('')}
+        ${byName(offers).map(p => card(p, p.tag, true)).join('')}
       </div>`;
 
     // ---------- Buscador ----------
