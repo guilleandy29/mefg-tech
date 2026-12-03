@@ -134,6 +134,7 @@
     <section id="estrenos-home" class="mt-14 hidden"></section>
     <section id="ps3-home" class="mt-14 hidden"></section>
     <section id="ps4-home" class="mt-8 hidden"></section>
+    <section id="ps5-home" class="mt-8 hidden"></section>
 
     <!-- Opiniones -->
     <section class="mt-16">
@@ -316,6 +317,13 @@
       // Cyberpunk 2077, It Takes Two, Sekiro GOTY, Detroit Become Human
       PS4: [1709, 1578, 1636, 1397, 1605, 1701, 2131, 1591, 1416, 1534, 1571, 1464, 1444, 1541, 2053,
         1467, 1945, 1560, 1666, 2052, 1839, 1859, 1989, 1744, 1867, 1611, 1997, 1932, 1414, 2148],
+      // GTA VI, GTA V, Spider-Man 2, Wolverine, Ghost of Yōtei, God of War Ragnarök, The Last of Us Part II Remastered,
+      // The Last of Us Part I, EA FC 27, Gran Turismo 7, Mortal Kombat 1 Definitive, DB Sparking! ZERO, Minecraft,
+      // Hogwarts Legacy, RE Requiem, Astro Bot, Black Myth Wukong, Battlefield 6, AC Shadows, Forza Horizon 5,
+      // Cyberpunk 2077 Ultimate, Baldur's Gate 3, Clair Obscur, Monster Hunter Wilds, Split Fiction, NBA 2K27,
+      // Tekken 8, Spider-Man Remastered, Horizon Forbidden West, Death Stranding 2
+      PS5: [2285, 2284, 2329, 2333, 2276, 2278, 2429, 2428, 2252, 2283, 2342, 2244, 2337, 2292, 2379,
+        2198, 2209, 2205, 2196, 2272, 2226, 2202, 2220, 2340, 2403, 2353, 2418, 2330, 2293, 2232],
     };
     const topSellers = () => allProducts.filter(p => p.score > 0 && p.stock).sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
     // Últimos estrenos: juegos con fecha de estreno de los últimos 2 meses (se cargan en el panel), del más nuevo al más viejo
@@ -563,7 +571,7 @@
       </div>`;
 
     // Frase de portada por consola: la consola en naranja arriba y la frase en blanco abajo
-    const platTagline = { PS3: 'Leyendas que nunca mueren', PS4: 'Los que no pueden faltar' };
+    const platTagline = { PS3: 'Leyendas que nunca mueren', PS4: 'Los que no pueden faltar', PS5: 'La nueva generación' };
     const consoleView = plat => {
       const items = allProducts.filter(p => p.plat === plat);
       const title = platTagline[plat]
