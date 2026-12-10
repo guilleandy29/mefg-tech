@@ -75,8 +75,11 @@
 
   <!-- Cabecera -->
   <header class="sticky top-0 z-40 bg-night-950/90 backdrop-blur border-b border-white/5">
+    <!-- Navidad: adornos de las esquinas de arriba (detrás del logo y del carrito) -->
+    <img src="img/navidad-esquina-tl.webp" alt="" aria-hidden="true" class="xmas-only xmas-corner absolute top-0 left-0 z-[2] w-[70px] sm:w-[120px] h-auto">
+    <img src="img/navidad-esquina-tr.webp" alt="" aria-hidden="true" class="xmas-only xmas-corner absolute top-0 right-0 z-[2] w-[70px] sm:w-[120px] h-auto">
     <div class="mx-auto max-w-7xl px-4 py-4 flex flex-wrap items-center gap-4">
-      <a href="#" class="relative flex items-center gap-2 shrink-0">
+      <a href="#" class="relative z-10 flex items-center gap-2 shrink-0">
         <img src="logo/mcfg-tech-transparente.png" alt="MEFG.TECH" class="h-12 sm:h-16 w-auto" />
       </a>
       <form id="search-form" role="search" autocomplete="off" class="relative order-3 md:order-none w-full md:w-auto md:flex-1 flex items-center rounded-xl bg-night-800 ring-1 ring-white/10 focus-within:ring-neon-violet">
@@ -86,7 +89,7 @@
         <!-- Resultados al instante -->
         <div id="search-results" role="listbox" class="hidden absolute left-0 right-0 top-full mt-2 z-50 max-h-[70vh] overflow-y-auto rounded-2xl bg-night-800 ring-1 ring-white/10 shadow-2xl shadow-black/60 p-2"></div>
       </form>
-      <div class="ml-auto flex items-center gap-2 sm:gap-3">
+      <div class="relative z-10 ml-auto flex items-center gap-2 sm:gap-3">
         <button class="relative flex items-center gap-2 rounded-xl bg-night-800 ring-1 ring-white/10 px-3 py-2.5 text-sm font-semibold">
           <i class="fa-solid fa-cart-shopping text-neon-cyan"></i> <span class="hidden sm:inline">Carrito</span>
           <span id="cart-count" class="absolute -top-2 -right-2 grid place-items-center h-5 min-w-5 px-1 rounded-full bg-neon-pink text-[11px] font-bold text-night-950">0</span>
@@ -109,8 +112,6 @@
     <div id="xmas-lights" class="xmas-only xmas-lights" aria-hidden="true"></div>
   </header>
   <!-- Navidad: adornos en las esquinas (pino, gorro, esferas, moño con campanas, muñeco de nieve, farol) -->
-  <img src="img/navidad-esquina-tl.webp" alt="" aria-hidden="true" class="xmas-only xmas-corner absolute top-0 left-0 z-[41] w-[70px] sm:w-[120px] h-auto">
-  <img src="img/navidad-esquina-tr.webp" alt="" aria-hidden="true" class="xmas-only xmas-corner absolute top-0 right-0 z-[41] w-[70px] sm:w-[120px] h-auto">
   <img src="img/navidad-esquina-bl.webp" alt="" aria-hidden="true" class="xmas-only xmas-corner xmas-wide fixed bottom-0 left-0 z-30 w-[150px] h-auto">
   <img src="img/navidad-esquina-br.webp" alt="" aria-hidden="true" class="xmas-only xmas-corner xmas-wide fixed bottom-0 right-0 z-30 w-[150px] h-auto">
   <!-- Navidad: nieve cayendo (no tapa clics) -->
