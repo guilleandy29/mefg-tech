@@ -59,7 +59,7 @@
     html.xmas article.group:hover { --tw-ring-color: rgba(245, 197, 66, .8); }
     /* Ramas de pino en las esquinas: no tapan clics; las de abajo solo en pantallas anchas */
     .xmas-corner { pointer-events: none; }
-    .xmas-corner img { filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .55)); }
+    .xmas-corner { filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .55)); }
     @media (max-width: 1023px) { html.xmas .xmas-wide { display: none !important; } }
     /* Nieve acumulada abajo del banner */
     .snow-drift { position: absolute; left: 0; right: 0; bottom: -1px; height: 34px; pointer-events: none; z-index: 1; }
@@ -123,11 +123,11 @@
     <!-- Navidad: guirnalda de luces cálidas colgando arriba de todo (la arma el script de Navidad) -->
     <div id="xmas-lights" class="xmas-only xmas-lights" aria-hidden="true"></div>
   </header>
-  <!-- Navidad: ramas de pino con esferas y moño en las esquinas (las dibuja el script de Navidad) -->
-  <div class="xmas-only xmas-corner absolute top-0 left-0 z-[41] w-[64px] sm:w-[120px]" data-pine="tl" aria-hidden="true"></div>
-  <div class="xmas-only xmas-corner absolute top-0 right-0 z-[41] w-[64px] sm:w-[120px]" data-pine="tr" aria-hidden="true"></div>
-  <div class="xmas-only xmas-corner xmas-wide fixed bottom-0 left-0 z-30 w-[130px]" data-pine="bl" aria-hidden="true"></div>
-  <div class="xmas-only xmas-corner xmas-wide fixed bottom-0 right-0 z-30 w-[130px]" data-pine="br" aria-hidden="true"></div>
+  <!-- Navidad: adornos en las esquinas (pino, gorro, esferas, moño con campanas, muñeco de nieve, farol) -->
+  <img src="img/navidad-esquina-tl.webp" alt="" aria-hidden="true" class="xmas-only xmas-corner absolute top-0 left-0 z-[41] w-[80px] sm:w-[150px] h-auto">
+  <img src="img/navidad-esquina-tr.webp" alt="" aria-hidden="true" class="xmas-only xmas-corner absolute top-0 right-0 z-[41] w-[80px] sm:w-[150px] h-auto">
+  <img src="img/navidad-esquina-bl.webp" alt="" aria-hidden="true" class="xmas-only xmas-corner xmas-wide fixed bottom-0 left-0 z-30 w-[150px] h-auto">
+  <img src="img/navidad-esquina-br.webp" alt="" aria-hidden="true" class="xmas-only xmas-corner xmas-wide fixed bottom-0 right-0 z-30 w-[150px] h-auto">
   <!-- Navidad: nieve cayendo (no tapa clics) -->
   <canvas id="snow" class="xmas-only fixed inset-0 z-[45] pointer-events-none" aria-hidden="true"></canvas>
 
@@ -1317,99 +1317,6 @@
         }
       }
       lights.innerHTML = `<svg width="${LW}" viewBox="0 0 ${LW} 26"><path d="${wire}" fill="none" stroke="#2a3a2c" stroke-width="1.5"/>${bulbs}</svg>`;
-
-      // Ramas de abeto realistas: tallo marrón, ramitas alternadas y agujas en tres capas de profundidad
-      // (oscuras atrás, claras adelante) con brotes claros en las puntas. Se dibujan una vez como imagen fija
-      // y cada esquina usa la misma, espejada con CSS. Esferas, moño y lucecitas van en otra capa encima,
-      // así la animación de las luces no obliga a redibujar las miles de agujas.
-      const rnd = (s => () => (s = (s * 9301 + 49297) % 233280) / 233280)(7); // aleatorio fijo: siempre igual
-      const P = {}; // "color|grosor" -> segmentos (un path por combinación, mucho más liviano)
-      const f = v => Math.round(v * 10) / 10;
-      const ln = (c, w, x1, y1, x2, y2) => { const k = c + '|' + w; P[k] = (P[k] || '') + `M${f(x1)} ${f(y1)}l${f(x2 - x1)} ${f(y2 - y1)}`; };
-      const q = (p0, c, p1, t) => [(1 - t) ** 2 * p0[0] + 2 * (1 - t) * t * c[0] + t * t * p1[0], (1 - t) ** 2 * p0[1] + 2 * (1 - t) * t * c[1] + t * t * p1[1]];
-      const pick = a => a[Math.floor(rnd() * a.length)];
-      const BACK = ['#08241a', '#0b2e20', '#0e3524'], MID = ['#184d33', '#1d593a', '#226441'],
-        FRONT = ['#30804f', '#3a8d57', '#469a62'], TIP = ['#7bbb84', '#92ca93'];
-      const layers = []; // [capa, dibujo]: se ordenan por capa para dar profundidad
-      // Ramita: curva con agujas levemente curvas a los dos lados, apuntando hacia la punta
-      const twig = (p0, c, p1, nl, stem, sw) => {
-        const len = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]), steps = Math.max(4, Math.round(len / 2.4)), pts = [];
-        for (let i = 0; i <= steps; i++) { const t = i / steps, a = q(p0, c, p1, t), b = q(p0, c, p1, Math.min(1, t + .02)); pts.push([a[0], a[1], Math.atan2(b[1] - a[1], b[0] - a[0]), t]); }
-        layers.push([1, () => { for (let i = 0; i < steps; i++) { const [x, y, , t] = pts[i], [x2, y2] = pts[i + 1]; ln(stem, f(sw * (1 - .55 * t) + .3), x, y, x2, y2); } }]);
-        const needles = (layer, cols, w, nmul, spread, prob) => layers.push([layer, () => pts.forEach(([x, y, d, t]) => {
-          for (const s of [-1, 1]) {
-            if (rnd() > prob) continue;
-            const a = d + s * (spread + rnd() * .35), n = nl * nmul * (1 - .35 * t) * (.8 + rnd() * .4), bend = s * rnd() * .25;
-            const mx = x + Math.cos(a) * n * .55, my = y + Math.sin(a) * n * .55, col = pick(cols);
-            ln(col, w, x, y, mx, my); ln(col, w, mx, my, mx + Math.cos(a - bend) * n * .45, my + Math.sin(a - bend) * n * .45);
-          }
-        })]);
-        needles(0, BACK, 1.25, 1.2, 1.1, 1);
-        needles(2, MID, 1.05, 1, .95, .75);
-        needles(3, FRONT, .85, .8, .78, .5);
-        layers.push([4, () => { const [x, y, d] = pts[steps]; for (let k = 0; k < 3; k++) { const a = d + (rnd() - .5) * 1.2, n = nl * (.35 + rnd() * .25); ln(pick(TIP), .8, x, y, x + Math.cos(a) * n, y + Math.sin(a) * n); } }]);
-      };
-      // Rama principal con ramitas laterales alternadas que se acortan hacia la punta
-      const bough = (p0, c, p1, nl, side0) => {
-        twig(p0, c, p1, nl, '#4e321a', 3.2);
-        let side = side0;
-        for (let t = .1; t < .93; t += .085 + rnd() * .03) {
-          const [x, y] = q(p0, c, p1, t), [x2, y2] = q(p0, c, p1, t + .01);
-          const a = Math.atan2(y2 - y, x2 - x) + side * (.6 + rnd() * .25);
-          const L = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) * (.24 + rnd() * .08) * (1 - .55 * t), ca = a - side * .25;
-          twig([x, y], [x + Math.cos(ca) * L * .55, y + Math.sin(ca) * L * .55], [x + Math.cos(a) * L, y + Math.sin(a) * L], nl * .85, '#5d3d1f', 1.4);
-          side = -side;
-        }
-      };
-      bough([-6, 4], [100, -6], [206, 16], 10, 1);  // a lo largo de los dos bordes
-      bough([4, -6], [-6, 100], [16, 206], 10, -1);
-      bough([0, 0], [80, 30], [172, 72], 11, 1);    // diagonales largas
-      bough([0, 0], [30, 80], [72, 172], 11, -1);
-      bough([0, 0], [62, 52], [120, 116], 10.5, 1); // centro y dos cortas
-      bough([14, 8], [66, 24], [122, 30], 8.5, -1);
-      bough([8, 14], [24, 66], [30, 122], 8.5, 1);
-      layers.sort((a, b) => a[0] - b[0]).forEach(([, fn]) => fn());
-      const pineSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">${Object.entries(P).map(([k, d]) => { const [c, w] = k.split('|'); return `<path d="${d}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" fill="none"/>`; }).join('')}</svg>`;
-      const urlPine = URL.createObjectURL(new Blob([pineSvg], { type: 'image/svg+xml' }));
-      let art = '';
-      // Lucecitas cálidas sobre las ramas
-      const w1 = [[0, 0], [75, 28], [160, 66]], w2 = [[0, 0], [28, 75], [66, 160]];
-      art += `<path d="M0 0Q75 28 160 66M0 0Q28 75 66 160" stroke="#3a2f1d" stroke-width=".8" fill="none" opacity=".7"/>`;
-      [[w1, [.18, .35, .52, .7, .86]], [w2, [.25, .44, .62, .8]], [[[0, 8], [95, -2], [200, 20]], [.55, .78, .95]], [[[8, 0], [-2, 95], [20, 200]], [.6, .85]]].forEach(([w, ts]) =>
-        ts.forEach((t, k) => { const [x, y] = q(w[0], w[1], w[2], t); art += `<circle class="l" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.6" fill="#ffe7a3" style="animation-delay:${(k % 3) * .7}s"/>`; }));
-      // Esferas brillantes colgando
-      // Esferas y moño: en las esquinas de abajo la imagen va espejada verticalmente, así que se dibujan "al revés"
-      // (s = -1) para que queden derechas. Arriba cuelgan de un hilo; abajo quedan apoyadas entre las ramas.
-      const deco = s => {
-        const ball = (x, y, r, g) => (s > 0 ? `<path d="M${x} ${y - r - 16}V${y - r}" stroke="#e5e7eb" stroke-width=".8"/>` : '')
-          + `<rect x="${x - r * .3}" y="${s > 0 ? y - r - 4 : y + r - 1}" width="${r * .6}" height="5" rx="1" fill="#d4a017"/><circle cx="${x}" cy="${y}" r="${r}" fill="url(#${g})" transform="scale(1 ${s})" transform-origin="${x} ${y}"/>`
-          + `<ellipse cx="${x - r * .35}" cy="${y - s * r * .4}" rx="${r * .28}" ry="${r * .18}" fill="#fff" opacity=".7" transform="rotate(${-30 * s} ${x - r * .35} ${y - s * r * .4})"/>`;
-        return (s > 0 ? ball(150, 44, 14, 'br') + ball(44, 150, 12, 'br') + ball(104, 84, 9, 'bg') + ball(186, 30, 7, 'bg')
-                      : ball(128, 70, 15, 'br') + ball(70, 128, 13, 'br') + ball(170, 40, 9, 'bg') + ball(40, 170, 8, 'bg'))
-          + `<g transform="translate(46 46) scale(1 ${s}) rotate(-45) scale(1.25)">
-        <path d="M-3 4 C-10 18 -16 30 -22 40 L-12 36 L-8 46 C-4 32 0 20 1 6 Z" fill="url(#rb2)"/>
-        <path d="M3 4 C10 18 16 30 22 40 L12 36 L8 46 C4 32 0 20 -1 6 Z" fill="url(#rb2)"/>
-        <path d="M-2 0 C-14 -20 -36 -14 -30 -2 C-26 8 -10 6 -2 2 Z" fill="url(#rb)"/>
-        <path d="M2 0 C14 -20 36 -14 30 -2 C26 8 10 6 2 2 Z" fill="url(#rb)"/>
-        <path d="M-6 -2 C-14 -10 -24 -10 -26 -4" stroke="#ff8a8a" stroke-width="1.4" fill="none" opacity=".7"/>
-        <path d="M6 -2 C14 -10 24 -10 26 -4" stroke="#ff8a8a" stroke-width="1.4" fill="none" opacity=".7"/>
-        <ellipse rx="6" ry="5.5" fill="url(#rb)"/></g>`;
-      };
-      const svgFor = s => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><defs>
-        <radialGradient id="br" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ff7b7b"/><stop offset=".45" stop-color="#d0121f"/><stop offset="1" stop-color="#5c0610"/></radialGradient>
-        <radialGradient id="bg" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff2b3"/><stop offset=".45" stop-color="#e0a92a"/><stop offset="1" stop-color="#7a5306"/></radialGradient>
-        <linearGradient id="rb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff3b4e"/><stop offset=".6" stop-color="#c8102e"/><stop offset="1" stop-color="#7d0a1d"/></linearGradient>
-        <linearGradient id="rb2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b30d28"/><stop offset="1" stop-color="#6e0818"/></linearGradient>
-        <filter id="gl" x="-2" y="-2" width="5" height="5"><feGaussianBlur stdDeviation="2.2"/></filter></defs>
-        <style>.l{filter:drop-shadow(0 0 3px #ffcf66) drop-shadow(0 0 6px #ffb52e);animation:tw 2s ease-in-out infinite}@keyframes tw{50%{opacity:.35}}</style>${art}${deco(s)}</svg>`;
-      const urlTop = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgFor(1));
-      const urlBottom = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgFor(-1));
-      const flips = { tl: '', tr: 'scaleX(-1)', bl: 'scaleY(-1)', br: 'scale(-1,-1)' };
-      document.querySelectorAll('[data-pine]').forEach(el => {
-        const tf = `style="transform:${flips[el.dataset.pine]}"`;
-        el.innerHTML = `<img src="${urlPine}" alt="" ${tf} class="block w-full h-auto">`
-          + `<img src="${el.dataset.pine[0] === 't' ? urlTop : urlBottom}" alt="" ${tf} class="xmas-deco absolute inset-0 w-full h-auto">`;
-      });
 
       // Nieve
       const canvas = document.getElementById('snow'), ctx = canvas.getContext('2d');
