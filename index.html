@@ -59,7 +59,7 @@
     html.xmas article.group:hover { --tw-ring-color: rgba(245, 197, 66, .8); }
     /* Ramas de pino en las esquinas: no tapan clics; las de abajo solo en pantallas anchas */
     .xmas-corner { pointer-events: none; }
-    .xmas-corner svg { display: block; width: 100%; height: auto; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .5)); }
+    .xmas-corner img { filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .55)); }
     @media (max-width: 1023px) { html.xmas .xmas-wide { display: none !important; } }
     /* Nieve acumulada abajo del banner */
     .snow-drift { position: absolute; left: 0; right: 0; bottom: -1px; height: 34px; pointer-events: none; z-index: 1; }
@@ -124,10 +124,10 @@
     <div id="xmas-lights" class="xmas-only xmas-lights" aria-hidden="true"></div>
   </header>
   <!-- Navidad: ramas de pino con esferas y moño en las esquinas (las dibuja el script de Navidad) -->
-  <div class="xmas-only xmas-corner absolute top-0 left-0 z-[41] w-[64px] sm:w-[150px]" data-pine="tl" aria-hidden="true"></div>
-  <div class="xmas-only xmas-corner absolute top-0 right-0 z-[41] w-[64px] sm:w-[150px]" data-pine="tr" aria-hidden="true"></div>
-  <div class="xmas-only xmas-corner xmas-wide fixed bottom-0 left-0 z-30 w-[150px]" data-pine="bl" aria-hidden="true"></div>
-  <div class="xmas-only xmas-corner xmas-wide fixed bottom-0 right-0 z-30 w-[150px]" data-pine="br" aria-hidden="true"></div>
+  <div class="xmas-only xmas-corner absolute top-0 left-0 z-[41] w-[80px] sm:w-[160px]" data-pine="tl" aria-hidden="true"></div>
+  <div class="xmas-only xmas-corner absolute top-0 right-0 z-[41] w-[80px] sm:w-[160px]" data-pine="tr" aria-hidden="true"></div>
+  <div class="xmas-only xmas-corner xmas-wide fixed bottom-0 left-0 z-30 w-[170px]" data-pine="bl" aria-hidden="true"></div>
+  <div class="xmas-only xmas-corner xmas-wide fixed bottom-0 right-0 z-30 w-[170px]" data-pine="br" aria-hidden="true"></div>
   <!-- Navidad: nieve cayendo (no tapa clics) -->
   <canvas id="snow" class="xmas-only fixed inset-0 z-[45] pointer-events-none" aria-hidden="true"></canvas>
 
@@ -1318,28 +1318,67 @@
       }
       lights.innerHTML = `<svg width="${LW}" viewBox="0 0 ${LW} 26"><path d="${wire}" fill="none" stroke="#2a3a2c" stroke-width="1.5"/>${bulbs}</svg>`;
 
-      // Ramas de pino con esferas y moño (dibujadas una vez; cada esquina es la misma rama espejada)
-      const rnd = (s => () => (s = (s * 9301 + 49297) % 233280) / 233280)(7); // aleatorio fijo: siempre igual
-      const greens = ['#0f3d22', '#14532d', '#166534', '#1d6b3a', '#15803d'];
-      let pine = '';
-      [[-5, 150], [12, 135], [30, 120], [50, 110], [70, 95], [88, 80]].forEach(([deg, len]) => {
-        const a = deg * Math.PI / 180, dx = Math.cos(a), dy = Math.sin(a);
-        for (let t = 6; t < len; t += 4) {
-          const x = t * dx, y = t * dy, n = 16 * (1 - t / len) + 7;
-          for (const side of [-1, 1]) {
-            const b = a + side * (0.9 + rnd() * .3);
-            pine += `<line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${(x + Math.cos(b) * n).toFixed(1)}" y2="${(y + Math.sin(b) * n).toFixed(1)}" stroke="${greens[Math.floor(rnd() * greens.length)]}" stroke-width="2.2" stroke-linecap="round"/>`;
+      // Ramas de pino frondosas con esferas brillantes, moño rojo y lucecitas (se dibujan una vez como imagen
+      // y cada esquina usa la misma, espejada con CSS)
+      const rnd = (s => () => (s = (s * 9301 + 49297) % 233280) / 233280)(11); // aleatorio fijo: siempre igual
+      const dark = ['#0b3a1e', '#0f4a26', '#12572c', '#166534'], light = ['#2f8a4c', '#3c9e5a', '#4caf68'];
+      const segs = {}; // color -> segmentos "M x y L x y" (un path por color, mucho más liviano)
+      const seg = (c, x1, y1, x2, y2) => (segs[c] = (segs[c] || '') + `M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}`);
+      const q = (p0, c, p1, t) => [(1 - t) ** 2 * p0[0] + 2 * (1 - t) * t * c[0] + t * t * p1[0], (1 - t) ** 2 * p0[1] + 2 * (1 - t) * t * c[1] + t * t * p1[1]];
+      const branches = [
+        [[0, 8], [95, -2], [200, 20], 24], [[8, 0], [-2, 95], [20, 200], 24],      // a lo largo de los dos bordes
+        [[0, 0], [75, 28], [160, 66], 22], [[0, 0], [28, 75], [66, 160], 22],      // diagonales largas
+        [[0, 0], [60, 48], [112, 108], 20], [[30, 12], [80, 30], [130, 30], 15], [[12, 30], [30, 80], [30, 130], 15],
+      ];
+      for (const pass of [0, 1]) {
+        branches.forEach(([p0, c, p1, base]) => {
+          for (let u = 0; u <= 1; u += .012) {
+            const [x, y] = q(p0, c, p1, u), [x2, y2] = q(p0, c, p1, Math.min(1, u + .01));
+            const dir = Math.atan2(y2 - y, x2 - x), len = base * (1 - .6 * u);
+            for (const side of [-1, 1]) {
+              const a = dir + side * (.45 + rnd() * .55), n = len * (pass ? .55 : .75 + rnd() * .3);
+              const col = pass ? light[Math.floor(rnd() * light.length)] : dark[Math.floor(rnd() * dark.length)];
+              if (!pass || rnd() < .5) seg(col, x, y, x + Math.cos(a) * n, y + Math.sin(a) * n);
+            }
           }
-        }
-        pine += `<line x1="0" y1="0" x2="${(len * dx).toFixed(1)}" y2="${(len * dy).toFixed(1)}" stroke="#3b2a1a" stroke-width="2"/>`;
-      });
-      const ball = (x, y, r, c) => `<line x1="${x}" y1="${y - r - 14}" x2="${x}" y2="${y - r}" stroke="#e5e7eb" stroke-width="1"/><rect x="${x - 3}" y="${y - r - 4}" width="6" height="5" rx="1" fill="#f5c542"/><circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/><circle cx="${x - r / 3}" cy="${y - r / 3}" r="${r / 3.5}" fill="#fff" opacity=".55"/>`;
-      pine += ball(98, 62, 11, '#d62839') + ball(56, 104, 9, '#f5c542') + ball(126, 30, 7, '#e2e8f0');
-      // Moño rojo
-      pine += `<g transform="translate(34 30) rotate(35)"><path d="M0 0 C-22 -18 -30 4 -8 6 Z M0 0 C22 -18 30 4 8 6 Z" fill="#c8102e"/><path d="M-2 4 L-12 26 L-4 22 L0 30 Z M2 4 L12 26 L4 22 L0 30 Z" fill="#a50d26"/><circle r="5" fill="#9f0c22"/></g>`;
-      const flips = { tl: '', tr: 'scale(-1 1)', bl: 'scale(1 -1)', br: 'scale(-1 -1)' };
+        });
+      }
+      let art = Object.entries(segs).map(([c, d], i) => `<path d="${d}" stroke="${c}" stroke-width="${dark.includes(c) ? 2.6 : 1.5}" stroke-linecap="round" fill="none"/>`).join('');
+      // Lucecitas cálidas sobre las ramas
+      const w1 = [[0, 0], [75, 28], [160, 66]], w2 = [[0, 0], [28, 75], [66, 160]];
+      art += `<path d="M0 0Q75 28 160 66M0 0Q28 75 66 160" stroke="#3a2f1d" stroke-width=".8" fill="none" opacity=".7"/>`;
+      [[w1, [.18, .35, .52, .7, .86]], [w2, [.25, .44, .62, .8]], [[[0, 8], [95, -2], [200, 20]], [.55, .78, .95]], [[[8, 0], [-2, 95], [20, 200]], [.6, .85]]].forEach(([w, ts]) =>
+        ts.forEach((t, k) => { const [x, y] = q(w[0], w[1], w[2], t); art += `<circle class="l" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.6" fill="#ffe7a3" style="animation-delay:${(k % 3) * .7}s"/>`; }));
+      // Esferas brillantes colgando
+      // Esferas y moño: en las esquinas de abajo la imagen va espejada verticalmente, así que se dibujan "al revés"
+      // (s = -1) para que queden derechas. Arriba cuelgan de un hilo; abajo quedan apoyadas entre las ramas.
+      const deco = s => {
+        const ball = (x, y, r, g) => (s > 0 ? `<path d="M${x} ${y - r - 16}V${y - r}" stroke="#e5e7eb" stroke-width=".8"/>` : '')
+          + `<rect x="${x - r * .3}" y="${s > 0 ? y - r - 4 : y + r - 1}" width="${r * .6}" height="5" rx="1" fill="#d4a017"/><circle cx="${x}" cy="${y}" r="${r}" fill="url(#${g})" transform="scale(1 ${s})" transform-origin="${x} ${y}"/>`
+          + `<ellipse cx="${x - r * .35}" cy="${y - s * r * .4}" rx="${r * .28}" ry="${r * .18}" fill="#fff" opacity=".7" transform="rotate(${-30 * s} ${x - r * .35} ${y - s * r * .4})"/>`;
+        return (s > 0 ? ball(150, 44, 14, 'br') + ball(44, 150, 12, 'br') + ball(104, 84, 9, 'bg') + ball(186, 30, 7, 'bg')
+                      : ball(128, 70, 15, 'br') + ball(70, 128, 13, 'br') + ball(170, 40, 9, 'bg') + ball(40, 170, 8, 'bg'))
+          + `<g transform="translate(46 46) scale(1 ${s}) rotate(-45) scale(1.25)">
+        <path d="M-3 4 C-10 18 -16 30 -22 40 L-12 36 L-8 46 C-4 32 0 20 1 6 Z" fill="url(#rb2)"/>
+        <path d="M3 4 C10 18 16 30 22 40 L12 36 L8 46 C4 32 0 20 -1 6 Z" fill="url(#rb2)"/>
+        <path d="M-2 0 C-14 -20 -36 -14 -30 -2 C-26 8 -10 6 -2 2 Z" fill="url(#rb)"/>
+        <path d="M2 0 C14 -20 36 -14 30 -2 C26 8 10 6 2 2 Z" fill="url(#rb)"/>
+        <path d="M-6 -2 C-14 -10 -24 -10 -26 -4" stroke="#ff8a8a" stroke-width="1.4" fill="none" opacity=".7"/>
+        <path d="M6 -2 C14 -10 24 -10 26 -4" stroke="#ff8a8a" stroke-width="1.4" fill="none" opacity=".7"/>
+        <ellipse rx="6" ry="5.5" fill="url(#rb)"/></g>`;
+      };
+      const svgFor = s => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><defs>
+        <radialGradient id="br" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ff7b7b"/><stop offset=".45" stop-color="#d0121f"/><stop offset="1" stop-color="#5c0610"/></radialGradient>
+        <radialGradient id="bg" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff2b3"/><stop offset=".45" stop-color="#e0a92a"/><stop offset="1" stop-color="#7a5306"/></radialGradient>
+        <linearGradient id="rb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff3b4e"/><stop offset=".6" stop-color="#c8102e"/><stop offset="1" stop-color="#7d0a1d"/></linearGradient>
+        <linearGradient id="rb2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b30d28"/><stop offset="1" stop-color="#6e0818"/></linearGradient>
+        <filter id="gl" x="-2" y="-2" width="5" height="5"><feGaussianBlur stdDeviation="2.2"/></filter></defs>
+        <style>.l{filter:drop-shadow(0 0 3px #ffcf66) drop-shadow(0 0 6px #ffb52e);animation:tw 2s ease-in-out infinite}@keyframes tw{50%{opacity:.35}}</style>${art}${deco(s)}</svg>`;
+      const urlTop = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgFor(1));
+      const urlBottom = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgFor(-1));
+      const flips = { tl: '', tr: 'scaleX(-1)', bl: 'scaleY(-1)', br: 'scale(-1,-1)' };
       document.querySelectorAll('[data-pine]').forEach(el => {
-        el.innerHTML = `<svg viewBox="0 0 160 160"><g transform-origin="80 80" transform="${flips[el.dataset.pine]}">${pine}</g></svg>`;
+        el.innerHTML = `<img src="${el.dataset.pine[0] === 't' ? urlTop : urlBottom}" alt="" style="transform:${flips[el.dataset.pine]}" class="block w-full h-auto">`;
       });
 
       // Nieve
