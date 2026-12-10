@@ -43,21 +43,26 @@
     /* ---------- Navidad (se prende sola hasta el 6/1, ver script de abajo) ---------- */
     .xmas-only { display: none !important; }
     html.xmas .xmas-only { display: block !important; }
-    /* Guirnalda de luces debajo del menú */
-    .xmas-lights { position: relative; height: 18px; overflow: hidden; pointer-events: none; }
-    .xmas-lights::before { content: ''; position: absolute; left: 0; right: 0; top: 3px; height: 8px; border-top: 2px solid #1f3b2a; border-radius: 50%; }
-    .xmas-lights span { position: absolute; top: 5px; width: 7px; height: 11px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; animation: twinkle 1.6s ease-in-out infinite; }
-    @keyframes twinkle { 50% { opacity: .35; box-shadow: none; } }
-    @media (prefers-reduced-motion: reduce) { .xmas-lights span { animation: none; } }
+    /* Guirnalda de luces cálidas colgando sobre la cabecera */
+    .xmas-lights { position: absolute; left: 0; right: 0; top: 0; height: 26px; overflow: hidden; pointer-events: none; z-index: 1; }
+    .xmas-lights svg { display: block; height: 26px; }
+    .xmas-lights .bulb { animation: twinkle 1.8s ease-in-out infinite; }
+    @keyframes twinkle { 50% { opacity: .35; } }
+    @media (prefers-reduced-motion: reduce) { .xmas-lights .bulb { animation: none; } }
+    /* Fondo con un resplandor rojizo arriba y menú en rojo navideño */
+    html.xmas body { background: radial-gradient(1400px 700px at 50% -10%, rgba(159, 18, 57, .28), transparent 70%) fixed, #0f0d10; }
+    html.xmas header nav { background: linear-gradient(90deg, #5c0b16, #9f1239 50%, #5c0b16); border-color: rgba(255, 255, 255, .08); }
+    html.xmas header nav a[data-nav]:hover { background: rgba(255, 255, 255, .12); }
+    html.xmas header nav a[data-nav].text-neon-cyan { color: #fff; background: rgba(0, 0, 0, .25); }
     /* Toques en secciones: copito en los subtítulos y borde dorado al pasar por las tarjetas */
     html.xmas .xmas-eyebrow::before { content: '❄ '; }
     html.xmas article.group:hover { --tw-ring-color: rgba(245, 197, 66, .8); }
-    /* Decoración de esquinas: solo donde hay margen libre a los costados, para no tapar nada */
+    /* Ramas de pino en las esquinas: no tapan clics; las de abajo solo en pantallas anchas */
     .xmas-corner { pointer-events: none; }
-    @media (max-width: 1359px) { html.xmas .xmas-corner { display: none !important; } }
-    html.xmas .xmas-corner.absolute { transform-origin: top center; animation: sway 4s ease-in-out infinite alternate; }
-    @keyframes sway { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
-    @media (prefers-reduced-motion: reduce) { html.xmas .xmas-corner.absolute { animation: none; } }
+    .xmas-corner svg { display: block; width: 100%; height: auto; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .5)); }
+    @media (max-width: 1023px) { html.xmas .xmas-wide { display: none !important; } }
+    /* Nieve acumulada abajo del banner */
+    .snow-drift { position: absolute; left: 0; right: 0; bottom: -1px; height: 34px; pointer-events: none; z-index: 1; }
   </style>
   <script>
     // Estética navideña: activa hasta el 6 de enero inclusive (hora de Argentina). También cambia el ícono de la pestaña.
@@ -71,7 +76,7 @@
 
 
   <!-- Navidad: cartel de arriba -->
-  <div class="xmas-only text-center text-sm font-semibold text-white px-4 py-2" style="background:linear-gradient(90deg,#9f1239,#c81e3a 50%,#9f1239)">
+  <div class="xmas-only text-center text-sm font-semibold text-white px-12 sm:px-4 py-2" style="background:linear-gradient(90deg,#9f1239,#c81e3a 50%,#9f1239)">
     🎄 ¡Felices fiestas! Regalá juegos esta Navidad 🎁
     <button id="snow-toggle" type="button" class="ml-2 rounded-md bg-white/15 px-2 py-0.5 text-xs hover:bg-white/25" aria-pressed="true">❄ Pausar efectos</button>
   </div>
@@ -115,26 +120,14 @@
         <li><a href="#opiniones" data-nav="opiniones" class="block my-2 px-3 py-2 rounded-lg hover:bg-white/5 whitespace-nowrap">🎯 OPINIONES</a></li>
       </ul>
     </nav>
-    <!-- Navidad: guirnalda de luces (las lamparitas las arma el script de la nieve) -->
+    <!-- Navidad: guirnalda de luces cálidas colgando arriba de todo (la arma el script de Navidad) -->
     <div id="xmas-lights" class="xmas-only xmas-lights" aria-hidden="true"></div>
-    <!-- Navidad: esferas colgando en las esquinas de arriba (solo en pantallas anchas, donde hay margen libre) -->
-    <svg class="xmas-only xmas-corner absolute top-full left-2 w-12" viewBox="0 0 48 110" aria-hidden="true">
-      <line x1="12" y1="0" x2="12" y2="52" stroke="#cbd5e1" stroke-width="1"/><line x1="34" y1="0" x2="34" y2="82" stroke="#cbd5e1" stroke-width="1"/>
-      <rect x="9" y="50" width="6" height="5" rx="1" fill="#f5c542"/><circle cx="12" cy="64" r="10" fill="#d62839"/><circle cx="8" cy="60" r="3" fill="#fff" opacity=".5"/>
-      <rect x="31" y="80" width="6" height="5" rx="1" fill="#f5c542"/><circle cx="34" cy="95" r="11" fill="#f5c542"/><circle cx="30" cy="91" r="3" fill="#fff" opacity=".5"/>
-    </svg>
-    <svg class="xmas-only xmas-corner absolute top-full right-2 w-12" viewBox="0 0 48 110" aria-hidden="true">
-      <line x1="14" y1="0" x2="14" y2="78" stroke="#cbd5e1" stroke-width="1"/><line x1="36" y1="0" x2="36" y2="50" stroke="#cbd5e1" stroke-width="1"/>
-      <rect x="11" y="76" width="6" height="5" rx="1" fill="#f5c542"/><circle cx="14" cy="91" r="11" fill="#22d3ee"/><circle cx="10" cy="87" r="3" fill="#fff" opacity=".5"/>
-      <rect x="33" y="48" width="6" height="5" rx="1" fill="#f5c542"/><circle cx="36" cy="62" r="10" fill="#16a34a"/><circle cx="32" cy="58" r="3" fill="#fff" opacity=".5"/>
-    </svg>
   </header>
-  <!-- Navidad: ramita de acebo en la esquina de abajo a la izquierda (solo en pantallas anchas) -->
-  <svg class="xmas-only xmas-corner fixed bottom-3 left-3 z-30 w-14 pointer-events-none" viewBox="0 0 64 48" aria-hidden="true">
-    <path d="M30 30 C20 14 6 16 2 22 C8 22 8 28 4 32 C12 30 14 36 12 40 C20 34 28 36 30 30 Z" fill="#15803d"/>
-    <path d="M34 30 C44 14 58 16 62 22 C56 22 56 28 60 32 C52 30 50 36 52 40 C44 34 36 36 34 30 Z" fill="#16a34a"/>
-    <circle cx="28" cy="32" r="5" fill="#d62839"/><circle cx="36" cy="32" r="5" fill="#d62839"/><circle cx="32" cy="26" r="5" fill="#ef4444"/>
-  </svg>
+  <!-- Navidad: ramas de pino con esferas y moño en las esquinas (las dibuja el script de Navidad) -->
+  <div class="xmas-only xmas-corner absolute top-0 left-0 z-[41] w-[64px] sm:w-[150px]" data-pine="tl" aria-hidden="true"></div>
+  <div class="xmas-only xmas-corner absolute top-0 right-0 z-[41] w-[64px] sm:w-[150px]" data-pine="tr" aria-hidden="true"></div>
+  <div class="xmas-only xmas-corner xmas-wide fixed bottom-0 left-0 z-30 w-[150px]" data-pine="bl" aria-hidden="true"></div>
+  <div class="xmas-only xmas-corner xmas-wide fixed bottom-0 right-0 z-30 w-[150px]" data-pine="br" aria-hidden="true"></div>
   <!-- Navidad: nieve cayendo (no tapa clics) -->
   <canvas id="snow" class="xmas-only fixed inset-0 z-[45] pointer-events-none" aria-hidden="true"></canvas>
 
@@ -150,6 +143,39 @@
     <section class="mt-6 grid gap-4 lg:grid-cols-[1fr_300px]">
       <div class="relative overflow-hidden rounded-3xl glow h-[300px] sm:h-[340px] lg:h-[380px]">
         <div id="hero-track" class="flex h-full transition-transform duration-700">
+          <!-- Navidad: banner "Promociones de Navidad" (va primero y solo existe mientras está la estética navideña) -->
+          <div id="xmas-slide" class="xmas-only relative min-w-full h-full overflow-hidden" style="background:radial-gradient(circle at 55% 45%, #c0162f 0%, #7a0d1c 45%, #2b0509 100%)">
+            <div class="absolute inset-0 opacity-40" style="background-image:radial-gradient(#fff 1px, transparent 1.5px), radial-gradient(#fff 1px, transparent 1.5px);background-size:46px 46px, 73px 73px;background-position:0 0, 20px 30px"></div>
+            <div class="relative h-full mx-auto flex items-center justify-center gap-6 px-6 sm:px-20 pb-6">
+              <!-- Regalos -->
+              <svg class="hidden md:block w-[120px] xl:w-[150px] shrink-0 drop-shadow-2xl" viewBox="0 0 200 170" aria-hidden="true">
+                <rect x="8" y="60" width="96" height="100" rx="4" fill="#f1f5f9"/><rect x="8" y="60" width="96" height="100" rx="4" fill="url(#gstripe)"/>
+                <rect x="48" y="60" width="16" height="100" fill="#c0162f"/><rect x="8" y="98" width="96" height="14" fill="#c0162f"/>
+                <rect x="2" y="48" width="108" height="20" rx="4" fill="#e2e8f0"/><rect x="48" y="48" width="16" height="20" fill="#9f1239"/>
+                <path d="M56 48 C36 20 18 34 34 46 Z M56 48 C76 20 94 34 78 46 Z" fill="#c0162f"/>
+                <rect x="100" y="92" width="80" height="70" rx="4" fill="#c0162f"/><rect x="132" y="92" width="14" height="70" fill="#f5c542"/><rect x="100" y="120" width="80" height="12" fill="#f5c542"/>
+                <rect x="96" y="82" width="88" height="16" rx="4" fill="#9f1239"/><rect x="132" y="82" width="14" height="16" fill="#e0ad2e"/>
+                <path d="M139 82 C122 60 108 72 122 80 Z M139 82 C156 60 170 72 156 80 Z" fill="#f5c542"/>
+                <defs><pattern id="gstripe" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="14" fill="#fecdd3"/></pattern></defs>
+              </svg>
+              <!-- Texto -->
+              <div class="text-center">
+                <h2 class="relative inline-block font-display font-bold italic leading-[.95] text-white [text-shadow:0_4px_18px_rgba(0,0,0,.5)]">
+                  <svg class="absolute -top-6 -left-7 w-12 sm:w-16 -rotate-[25deg]" viewBox="0 0 64 56" aria-hidden="true"><path d="M8 44 C14 22 30 6 48 8 C56 9 60 16 58 24 C54 18 46 16 40 20 C34 26 32 36 34 44 Z" fill="#e11d48"/><path d="M40 20 C46 16 54 18 58 24 C55 20 49 19 44 22 Z" fill="#9f1239"/><rect x="4" y="40" width="36" height="12" rx="6" fill="#f8fafc"/><circle cx="58" cy="26" r="6" fill="#f8fafc"/></svg>
+                  <span class="block text-4xl sm:text-5xl xl:text-6xl">PROMOCIONES</span>
+                  <span class="block text-4xl sm:text-5xl xl:text-6xl">DE <span class="bg-clip-text text-transparent" style="background-image:linear-gradient(180deg,#fff1c1,#f5c542 55%,#e0962e)">NAVIDAD</span></span>
+                </h2>
+                <p class="mt-3 font-display text-base sm:text-xl font-semibold italic text-white"><i class="fa-solid fa-gamepad mr-2"></i>¡Regalá juegos digitales estas fiestas!</p>
+                <a href="#ofertas" class="mt-4 inline-flex items-center gap-2 rounded-full bg-white px-5 py-2 text-sm font-bold text-[#9f1239] hover:bg-amber-100">Ver ofertas <i class="fa-solid fa-arrow-right text-xs"></i></a>
+              </div>
+              <!-- Beneficios (datos reales de la tienda) -->
+              <div class="hidden xl:flex flex-col gap-3 shrink-0">
+                <div class="flex items-center gap-3 rounded-2xl ring-1 ring-white/40 bg-black/20 px-4 py-2.5 text-white"><i class="fa-solid fa-percent text-2xl w-8 text-center"></i><p class="leading-tight"><span class="block text-[11px] font-semibold opacity-80">HASTA</span><span id="xmas-off" class="font-display text-xl font-bold">-90% OFF</span></p></div>
+                <div class="flex items-center gap-3 rounded-2xl ring-1 ring-white/40 bg-black/20 px-4 py-2.5 text-white"><i class="fa-brands fa-playstation text-2xl w-8 text-center"></i><p class="leading-tight"><span class="block text-[11px] font-semibold opacity-80">JUEGOS DE</span><span class="font-display text-xl font-bold">PS3 · PS4 · PS5</span></p></div>
+                <div class="flex items-center gap-3 rounded-2xl ring-1 ring-white/40 bg-black/20 px-4 py-2.5 text-white"><i class="fa-brands fa-whatsapp text-2xl w-8 text-center"></i><p class="leading-tight"><span class="block text-[11px] font-semibold opacity-80">COMPRÁ FÁCIL</span><span class="font-display text-xl font-bold">POR WHATSAPP</span></p></div>
+              </div>
+            </div>
+          </div>
           <!-- Banner "Lo mejor del año": imagen entera y la misma imagen desenfocada de relleno en pantallas chicas -->
           <div data-banner class="relative min-w-full h-full overflow-hidden bg-night-950">
             <img src="img/banner-lo-mejor-del-anio-2.jpg" alt="" class="absolute inset-0 h-full w-full object-cover scale-110 blur-2xl opacity-60 xl:hidden" />
@@ -166,6 +192,11 @@
             <img src="img/banner-planes-ps-plus-3.jpg" alt="Conocé nuestros planes de PlayStation Plus: Essential, Extra y Premium" class="relative h-full w-full object-contain xl:object-cover" />
           </a>
         </div>
+        <!-- Navidad: nieve acumulada abajo del banner -->
+        <svg class="xmas-only snow-drift" viewBox="0 0 1000 34" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 22 C60 8 120 26 190 16 C260 6 330 24 410 14 C490 4 560 26 640 15 C720 5 800 24 880 14 C930 8 970 16 1000 12 V34 H0 Z" fill="#f8fafc"/>
+          <path d="M0 28 C80 20 150 30 240 24 C330 18 420 30 520 24 C620 18 720 30 820 24 C900 20 960 28 1000 24 V34 H0 Z" fill="#dbe4ee"/>
+        </svg>
         <button id="hero-prev" class="hidden sm:grid absolute left-3 top-1/2 -translate-y-1/2 grid place-items-center h-10 w-10 rounded-full bg-night-950/70 hover:bg-night-950" aria-label="Anterior"><i class="fa-solid fa-chevron-left"></i></button>
         <button id="hero-next" class="hidden sm:grid absolute right-3 top-1/2 -translate-y-1/2 grid place-items-center h-10 w-10 rounded-full bg-night-950/70 hover:bg-night-950" aria-label="Siguiente"><i class="fa-solid fa-chevron-right"></i></button>
         <div id="hero-dots" class="absolute bottom-4 right-6 flex gap-2"></div>
@@ -615,6 +646,12 @@
     const offersEl = document.getElementById('ofertas-activas');
     offersEl.classList.toggle('hidden', !offers.length);
     document.getElementById('nav-ofertas').classList.toggle('hidden', !offers.length);
+    // Banner navideño: muestra el descuento máximo real; sin ofertas, el botón lleva a los juegos de PS5
+    document.getElementById('xmas-off').closest('div').hidden = !offers.length;
+    document.getElementById('xmas-off').textContent = `-${maxOff}% OFF`;
+    const xmasBtn = document.querySelector('#xmas-slide a');
+    xmasBtn.href = offers.length ? '#ofertas' : '#ps5';
+    xmasBtn.firstChild.textContent = offers.length ? 'Ver ofertas ' : 'Ver juegos ';
     if (offers.length) {
       // Reparte las ofertas en dos filas alternadas
       const rowA = offers.filter((_, i) => i % 2 === 0), rowB = offers.filter((_, i) => i % 2 === 1);
@@ -1138,7 +1175,7 @@
     };
     // Cuenta las diapositivas visibles y arma los puntitos (se llama de nuevo si cambian los banners)
     const setupHero = () => {
-      total = [...track.children].filter(el => !el.hidden).length;
+      total = [...track.children].filter(el => !el.hidden && getComputedStyle(el).display !== 'none').length; // el banner navideño solo cuenta en Navidad
       dots.innerHTML = Array.from({ length: total }, (_, i) => `<button class="h-1.5 rounded-full transition-all" data-i="${i}" aria-label="Slide ${i + 1}"></button>`).join('');
       go(Math.min(cur, total - 1));
     };
@@ -1158,6 +1195,7 @@
     const renderBanners = list => {
       track.querySelectorAll('[data-banner]').forEach(el => el.remove());
       track.insertAdjacentHTML('afterbegin', list.map(bannerSlide).join(''));
+      track.prepend(document.getElementById('xmas-slide')); // el navideño siempre primero
       setupHero();
     };
 
@@ -1266,13 +1304,43 @@
     // ---------- Navidad: luces y nieve (solo mientras está activa la clase "xmas") ----------
     (() => {
       if (!document.documentElement.classList.contains('xmas')) return;
-      // Luces de colores debajo del menú
+      // Guirnalda de luces cálidas: cable en ondas con lamparitas que titilan
       const lights = document.getElementById('xmas-lights');
-      const colors = ['#ef4444', '#f5c542', '#22c55e', '#22d3ee'];
-      lights.innerHTML = Array.from({ length: 140 }, (_, i) => { // una lamparita cada 26px (sobran para pantallas anchas)
-        const c = colors[i % colors.length];
-        return `<span style="left:${i * 26 + 8}px;background:${c};box-shadow:0 0 8px 2px ${c}aa;animation-delay:${(i % 4) * .4}s"></span>`;
-      }).join('');
+      const LW = 3000, SW = 150; // ancho total (alcanza para cualquier pantalla) y ancho de cada onda
+      let wire = 'M0 2', bulbs = '';
+      for (let x = 0; x < LW; x += SW) {
+        wire += ` Q${x + SW / 2} 22 ${x + SW} 2`;
+        for (let k = 1; k <= 4; k++) {
+          const t = k / 5, bx = x + SW * t, by = 2 + 2 * t * (1 - t) * 20; // punto sobre la curva
+          const c = k % 2 ? '#ffd27a' : '#fff1c4';
+          bulbs += `<circle class="bulb" cx="${bx}" cy="${by + 3}" r="3.2" fill="${c}" style="animation-delay:${((x / SW + k) % 3) * .6}s;filter:drop-shadow(0 0 4px ${c})"/>`;
+        }
+      }
+      lights.innerHTML = `<svg width="${LW}" viewBox="0 0 ${LW} 26"><path d="${wire}" fill="none" stroke="#2a3a2c" stroke-width="1.5"/>${bulbs}</svg>`;
+
+      // Ramas de pino con esferas y moño (dibujadas una vez; cada esquina es la misma rama espejada)
+      const rnd = (s => () => (s = (s * 9301 + 49297) % 233280) / 233280)(7); // aleatorio fijo: siempre igual
+      const greens = ['#0f3d22', '#14532d', '#166534', '#1d6b3a', '#15803d'];
+      let pine = '';
+      [[-5, 150], [12, 135], [30, 120], [50, 110], [70, 95], [88, 80]].forEach(([deg, len]) => {
+        const a = deg * Math.PI / 180, dx = Math.cos(a), dy = Math.sin(a);
+        for (let t = 6; t < len; t += 4) {
+          const x = t * dx, y = t * dy, n = 16 * (1 - t / len) + 7;
+          for (const side of [-1, 1]) {
+            const b = a + side * (0.9 + rnd() * .3);
+            pine += `<line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${(x + Math.cos(b) * n).toFixed(1)}" y2="${(y + Math.sin(b) * n).toFixed(1)}" stroke="${greens[Math.floor(rnd() * greens.length)]}" stroke-width="2.2" stroke-linecap="round"/>`;
+          }
+        }
+        pine += `<line x1="0" y1="0" x2="${(len * dx).toFixed(1)}" y2="${(len * dy).toFixed(1)}" stroke="#3b2a1a" stroke-width="2"/>`;
+      });
+      const ball = (x, y, r, c) => `<line x1="${x}" y1="${y - r - 14}" x2="${x}" y2="${y - r}" stroke="#e5e7eb" stroke-width="1"/><rect x="${x - 3}" y="${y - r - 4}" width="6" height="5" rx="1" fill="#f5c542"/><circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/><circle cx="${x - r / 3}" cy="${y - r / 3}" r="${r / 3.5}" fill="#fff" opacity=".55"/>`;
+      pine += ball(98, 62, 11, '#d62839') + ball(56, 104, 9, '#f5c542') + ball(126, 30, 7, '#e2e8f0');
+      // Moño rojo
+      pine += `<g transform="translate(34 30) rotate(35)"><path d="M0 0 C-22 -18 -30 4 -8 6 Z M0 0 C22 -18 30 4 8 6 Z" fill="#c8102e"/><path d="M-2 4 L-12 26 L-4 22 L0 30 Z M2 4 L12 26 L4 22 L0 30 Z" fill="#a50d26"/><circle r="5" fill="#9f0c22"/></g>`;
+      const flips = { tl: '', tr: 'scale(-1 1)', bl: 'scale(1 -1)', br: 'scale(-1 -1)' };
+      document.querySelectorAll('[data-pine]').forEach(el => {
+        el.innerHTML = `<svg viewBox="0 0 160 160"><g transform-origin="80 80" transform="${flips[el.dataset.pine]}">${pine}</g></svg>`;
+      });
 
       // Nieve
       const canvas = document.getElementById('snow'), ctx = canvas.getContext('2d');
