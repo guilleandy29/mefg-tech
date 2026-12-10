@@ -332,7 +332,15 @@
       PS5: [2285, 2284, 2329, 2333, 2276, 2278, 2429, 2428, 2252, 2283, 2342, 2244, 2337, 2292, 2379,
         2198, 2209, 2205, 2196, 2272, 2226, 2202, 2220, 2340, 2403, 2353, 2418, 2330, 2293, 2232],
     };
-    const topSellers = () => allProducts.filter(p => p.score > 0 && p.stock).sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
+    // Primero los que tienen puntos (más vendidos de verdad); después se completa con los populares de PS5, PS4 y PS3 intercalados.
+    // A medida que se registran ventas, esos juegos suben solos y los de relleno van quedando atrás.
+    const topSellers = () => {
+      const sold = allProducts.filter(p => p.score > 0 && p.stock).sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
+      const byId = new Map(allProducts.map(p => [p.id, p]));
+      const fill = POPULAR.PS5.flatMap((_, i) => [POPULAR.PS5[i], POPULAR.PS4[i], POPULAR.PS3[i]])
+        .map(id => byId.get(id)).filter(p => p && p.stock && !sold.includes(p));
+      return [...sold, ...fill];
+    };
     // Últimos estrenos: juegos con fecha de estreno de los últimos 2 meses (se cargan en el panel), del más nuevo al más viejo
     const newReleases = () => {
       const now = new Date(), from = new Date(now); from.setMonth(from.getMonth() - 2);
@@ -757,7 +765,7 @@
     const bestView = () => {
       const items = topSellers().slice(0, TOP_PAGE);
       return viewHeader('Más vendidos', '<i class="fa-solid fa-fire text-neon-cyan"></i> Más vendidos',
-        items.length ? 'Los juegos que más eligen nuestros clientes.' : 'Todavía no hay ventas registradas.', '#22d3ee') + `
+        'Los juegos que más eligen nuestros clientes.', '#22d3ee') + `
         <div class="mt-8 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
           ${items.map(p => card(p, p.tag, true)).join('')}
         </div>`;
