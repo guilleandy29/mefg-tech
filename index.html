@@ -43,6 +43,7 @@
     /* ---------- Navidad (se prende sola hasta el 6/1, ver script de abajo) ---------- */
     .xmas-only { display: none !important; }
     html.xmas .xmas-only { display: block !important; }
+    html.xmas .xmas-hide { display: none !important; }
     /* Guirnalda de luces cálidas colgando sobre la cabecera */
     .xmas-lights { position: absolute; left: 0; right: 0; top: 0; height: 26px; overflow: hidden; pointer-events: none; z-index: 1; }
     .xmas-lights svg { display: block; height: 26px; }
@@ -368,17 +369,12 @@
   <!-- Botón flotante de soporte por WhatsApp -->
   <a href="#" data-wa="Hola, necesito ayuda con" target="_blank" rel="noopener" class="group fixed bottom-5 right-5 z-50 flex items-center gap-3" aria-label="Soporte por WhatsApp">
     <span class="hidden sm:block rounded-full bg-white px-4 py-2 text-sm font-semibold text-night-950 shadow-lg opacity-0 translate-x-2 transition group-hover:opacity-100 group-hover:translate-x-0">Soporte</span>
-    <span class="relative grid place-items-center h-14 w-14 rounded-full bg-[#25D366] text-white text-3xl shadow-lg shadow-[#25D366]/40 transition group-hover:scale-110">
+    <span class="xmas-hide relative grid place-items-center h-14 w-14 rounded-full bg-[#25D366] text-white text-3xl shadow-lg shadow-[#25D366]/40 transition group-hover:scale-110">
       <span class="absolute inset-0 rounded-full bg-[#25D366] animate-ping opacity-30"></span>
       <i class="relative fa-brands fa-whatsapp"></i>
-      <!-- Navidad: gorrito sobre el botón -->
-      <svg class="xmas-only absolute -top-5 -right-3 w-10 rotate-[20deg] drop-shadow" viewBox="0 0 64 56" aria-hidden="true">
-        <path d="M8 44 C14 22 30 6 48 8 C56 9 60 16 58 24 C54 18 46 16 40 20 C34 26 32 36 34 44 Z" fill="#d62839"/>
-        <path d="M40 20 C46 16 54 18 58 24 C55 20 49 19 44 22 Z" fill="#a81d2c"/>
-        <rect x="4" y="40" width="36" height="12" rx="6" fill="#f8fafc"/>
-        <circle cx="58" cy="26" r="6" fill="#f8fafc"/>
-      </svg>
     </span>
+    <!-- Navidad: logo de WhatsApp con gorrito (reemplaza al botón verde) -->
+    <img src="img/whatsapp-navidad.webp" alt="" class="xmas-only w-[72px] h-auto drop-shadow-[0_6px_10px_rgba(0,0,0,.5)] transition group-hover:scale-110">
   </a>
 
   <script>
