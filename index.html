@@ -44,12 +44,9 @@
     .xmas-only { display: none !important; }
     html.xmas .xmas-only { display: block !important; }
     html.xmas .xmas-hide { display: none !important; }
-    /* Guirnalda de luces cálidas colgando sobre la cabecera */
-    .xmas-lights { position: absolute; left: 0; right: 0; top: 0; height: 26px; overflow: hidden; pointer-events: none; z-index: 1; }
-    .xmas-lights svg { display: block; height: 26px; }
-    .xmas-lights .bulb { animation: twinkle 1.8s ease-in-out infinite; }
-    @keyframes twinkle { 50% { opacity: .35; } }
-    @media (prefers-reduced-motion: reduce) { .xmas-lights .bulb { animation: none; } }
+    /* Guirnalda de luces colgando sobre la cabecera (imagen repetida a lo ancho) */
+    .xmas-lights { position: absolute; left: 0; right: 0; top: 0; height: 40px; pointer-events: none; z-index: 1;
+      background: url(img/navidad-luces.webp) repeat-x left top / auto 40px; }
     /* Fondo con un resplandor rojizo arriba y menú en rojo navideño */
     html.xmas body { background: radial-gradient(1400px 700px at 50% -10%, rgba(159, 18, 57, .28), transparent 70%) fixed, #0f0d10; }
     html.xmas header nav { background: linear-gradient(90deg, #5c0b16, #9f1239 50%, #5c0b16); border-color: rgba(255, 255, 255, .08); }
@@ -108,7 +105,7 @@
         <li><a href="#opiniones" data-nav="opiniones" class="block my-2 px-3 py-2 rounded-lg hover:bg-white/5 whitespace-nowrap">🎯 OPINIONES</a></li>
       </ul>
     </nav>
-    <!-- Navidad: guirnalda de luces cálidas colgando arriba de todo (la arma el script de Navidad) -->
+    <!-- Navidad: guirnalda de luces colgando arriba de todo -->
     <div id="xmas-lights" class="xmas-only xmas-lights" aria-hidden="true"></div>
   </header>
   <!-- Navidad: adornos en las esquinas (pino, gorro, esferas, moño con campanas, muñeco de nieve, farol) -->
@@ -1284,22 +1281,9 @@
     })();
   </script>
   <script>
-    // ---------- Navidad: luces y nieve (solo mientras está activa la clase "xmas") ----------
+    // ---------- Navidad: nieve (solo mientras está activa la clase "xmas") ----------
     (() => {
       if (!document.documentElement.classList.contains('xmas')) return;
-      // Guirnalda de luces cálidas: cable en ondas con lamparitas que titilan
-      const lights = document.getElementById('xmas-lights');
-      const LW = 3000, SW = 150; // ancho total (alcanza para cualquier pantalla) y ancho de cada onda
-      let wire = 'M0 2', bulbs = '';
-      for (let x = 0; x < LW; x += SW) {
-        wire += ` Q${x + SW / 2} 22 ${x + SW} 2`;
-        for (let k = 1; k <= 4; k++) {
-          const t = k / 5, bx = x + SW * t, by = 2 + 2 * t * (1 - t) * 20; // punto sobre la curva
-          const c = k % 2 ? '#ffd27a' : '#fff1c4';
-          bulbs += `<circle class="bulb" cx="${bx}" cy="${by + 3}" r="3.2" fill="${c}" style="animation-delay:${((x / SW + k) % 3) * .6}s;filter:drop-shadow(0 0 4px ${c})"/>`;
-        }
-      }
-      lights.innerHTML = `<svg width="${LW}" viewBox="0 0 ${LW} 26"><path d="${wire}" fill="none" stroke="#2a3a2c" stroke-width="1.5"/>${bulbs}</svg>`;
 
       // Nieve
       const canvas = document.getElementById('snow'), ctx = canvas.getContext('2d');
