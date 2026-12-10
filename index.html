@@ -52,10 +52,19 @@
     /* Toques en secciones: copito en los subtítulos y borde dorado al pasar por las tarjetas */
     html.xmas .xmas-eyebrow::before { content: '❄ '; }
     html.xmas article.group:hover { --tw-ring-color: rgba(245, 197, 66, .8); }
+    /* Decoración de esquinas: solo donde hay margen libre a los costados, para no tapar nada */
+    .xmas-corner { pointer-events: none; }
+    @media (max-width: 1359px) { html.xmas .xmas-corner { display: none !important; } }
+    html.xmas .xmas-corner.absolute { transform-origin: top center; animation: sway 4s ease-in-out infinite alternate; }
+    @keyframes sway { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+    @media (prefers-reduced-motion: reduce) { html.xmas .xmas-corner.absolute { animation: none; } }
   </style>
   <script>
-    // Estética navideña: activa hasta el 6 de enero inclusive (hora de Argentina)
-    if (Date.now() < new Date('2027-01-07T00:00:00-03:00').getTime()) document.documentElement.classList.add('xmas');
+    // Estética navideña: activa hasta el 6 de enero inclusive (hora de Argentina). También cambia el ícono de la pestaña.
+    if (Date.now() < new Date('2027-01-07T00:00:00-03:00').getTime()) {
+      document.documentElement.classList.add('xmas');
+      document.querySelector('link[rel="icon"]').href = 'logo/favicon-navidad.png';
+    }
   </script>
 </head>
 <body class="font-sans text-slate-200 antialiased">
@@ -64,7 +73,7 @@
   <!-- Navidad: cartel de arriba -->
   <div class="xmas-only text-center text-sm font-semibold text-white px-4 py-2" style="background:linear-gradient(90deg,#9f1239,#c81e3a 50%,#9f1239)">
     🎄 ¡Felices fiestas! Regalá juegos esta Navidad 🎁
-    <button id="snow-toggle" type="button" class="ml-2 rounded-md bg-white/15 px-2 py-0.5 text-xs hover:bg-white/25" aria-pressed="true">❄ Nieve</button>
+    <button id="snow-toggle" type="button" class="ml-2 rounded-md bg-white/15 px-2 py-0.5 text-xs hover:bg-white/25" aria-pressed="true">❄ Pausar efectos</button>
   </div>
 
   <!-- Cabecera -->
@@ -108,7 +117,24 @@
     </nav>
     <!-- Navidad: guirnalda de luces (las lamparitas las arma el script de la nieve) -->
     <div id="xmas-lights" class="xmas-only xmas-lights" aria-hidden="true"></div>
+    <!-- Navidad: esferas colgando en las esquinas de arriba (solo en pantallas anchas, donde hay margen libre) -->
+    <svg class="xmas-only xmas-corner absolute top-full left-2 w-12" viewBox="0 0 48 110" aria-hidden="true">
+      <line x1="12" y1="0" x2="12" y2="52" stroke="#cbd5e1" stroke-width="1"/><line x1="34" y1="0" x2="34" y2="82" stroke="#cbd5e1" stroke-width="1"/>
+      <rect x="9" y="50" width="6" height="5" rx="1" fill="#f5c542"/><circle cx="12" cy="64" r="10" fill="#d62839"/><circle cx="8" cy="60" r="3" fill="#fff" opacity=".5"/>
+      <rect x="31" y="80" width="6" height="5" rx="1" fill="#f5c542"/><circle cx="34" cy="95" r="11" fill="#f5c542"/><circle cx="30" cy="91" r="3" fill="#fff" opacity=".5"/>
+    </svg>
+    <svg class="xmas-only xmas-corner absolute top-full right-2 w-12" viewBox="0 0 48 110" aria-hidden="true">
+      <line x1="14" y1="0" x2="14" y2="78" stroke="#cbd5e1" stroke-width="1"/><line x1="36" y1="0" x2="36" y2="50" stroke="#cbd5e1" stroke-width="1"/>
+      <rect x="11" y="76" width="6" height="5" rx="1" fill="#f5c542"/><circle cx="14" cy="91" r="11" fill="#22d3ee"/><circle cx="10" cy="87" r="3" fill="#fff" opacity=".5"/>
+      <rect x="33" y="48" width="6" height="5" rx="1" fill="#f5c542"/><circle cx="36" cy="62" r="10" fill="#16a34a"/><circle cx="32" cy="58" r="3" fill="#fff" opacity=".5"/>
+    </svg>
   </header>
+  <!-- Navidad: ramita de acebo en la esquina de abajo a la izquierda (solo en pantallas anchas) -->
+  <svg class="xmas-only xmas-corner fixed bottom-3 left-3 z-30 w-14 pointer-events-none" viewBox="0 0 64 48" aria-hidden="true">
+    <path d="M30 30 C20 14 6 16 2 22 C8 22 8 28 4 32 C12 30 14 36 12 40 C20 34 28 36 30 30 Z" fill="#15803d"/>
+    <path d="M34 30 C44 14 58 16 62 22 C56 22 56 28 60 32 C52 30 50 36 52 40 C44 34 36 36 34 30 Z" fill="#16a34a"/>
+    <circle cx="28" cy="32" r="5" fill="#d62839"/><circle cx="36" cy="32" r="5" fill="#d62839"/><circle cx="32" cy="26" r="5" fill="#ef4444"/>
+  </svg>
   <!-- Navidad: nieve cayendo (no tapa clics) -->
   <canvas id="snow" class="xmas-only fixed inset-0 z-[45] pointer-events-none" aria-hidden="true"></canvas>
 
@@ -314,6 +340,13 @@
     <span class="relative grid place-items-center h-14 w-14 rounded-full bg-[#25D366] text-white text-3xl shadow-lg shadow-[#25D366]/40 transition group-hover:scale-110">
       <span class="absolute inset-0 rounded-full bg-[#25D366] animate-ping opacity-30"></span>
       <i class="relative fa-brands fa-whatsapp"></i>
+      <!-- Navidad: gorrito sobre el botón -->
+      <svg class="xmas-only absolute -top-5 -right-3 w-10 rotate-[20deg] drop-shadow" viewBox="0 0 64 56" aria-hidden="true">
+        <path d="M8 44 C14 22 30 6 48 8 C56 9 60 16 58 24 C54 18 46 16 40 20 C34 26 32 36 34 44 Z" fill="#d62839"/>
+        <path d="M40 20 C46 16 54 18 58 24 C55 20 49 19 44 22 Z" fill="#a81d2c"/>
+        <rect x="4" y="40" width="36" height="12" rx="6" fill="#f8fafc"/>
+        <circle cx="58" cy="26" r="6" fill="#f8fafc"/>
+      </svg>
     </span>
   </a>
 
@@ -1252,6 +1285,16 @@
         w = canvas.width = innerWidth; h = canvas.height = innerHeight;
         const n = w < 640 ? 45 : 90;
         flakes = Array.from({ length: n }, () => ({ x: Math.random() * w, y: Math.random() * h, r: Math.random() * 2.2 + .8, s: Math.random() * .6 + .3, d: Math.random() * Math.PI * 2 }));
+        // Destellos dorados: suben despacito y titilan
+        sparks = Array.from({ length: w < 640 ? 12 : 24 }, () => newSpark(Math.random() * h));
+      };
+      let sparks = [];
+      const newSpark = y => ({ x: Math.random() * w, y, r: Math.random() * 3 + 3.5, s: Math.random() * .25 + .1, p: Math.random() * Math.PI * 2 });
+      // Estrellita de 4 puntas
+      const star = (x, y, r) => {
+        ctx.beginPath(); ctx.moveTo(x, y - r);
+        ctx.quadraticCurveTo(x, y, x + r, y); ctx.quadraticCurveTo(x, y, x, y + r);
+        ctx.quadraticCurveTo(x, y, x - r, y); ctx.quadraticCurveTo(x, y, x, y - r); ctx.fill();
       };
       const tick = () => {
         ctx.clearRect(0, 0, w, h);
@@ -1261,13 +1304,21 @@
           if (f.y > h + 5) { f.y = -5; f.x = Math.random() * w; }
           ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
         }
+        ctx.shadowColor = '#f5c542'; ctx.shadowBlur = 8;
+        for (const s of sparks) {
+          s.y -= s.s; s.p += .04;
+          if (s.y < -10) Object.assign(s, newSpark(h + 10));
+          ctx.globalAlpha = .35 + .65 * Math.abs(Math.sin(s.p));
+          ctx.fillStyle = '#f5c542'; star(s.x, s.y, s.r * (.7 + .3 * Math.sin(s.p)));
+        }
+        ctx.globalAlpha = 1; ctx.shadowBlur = 0;
         raf = requestAnimationFrame(tick);
       };
       const apply = () => {
         cancelAnimationFrame(raf); ctx.clearRect(0, 0, w, h);
         canvas.style.visibility = on ? 'visible' : 'hidden';
         btn.setAttribute('aria-pressed', on);
-        btn.textContent = on ? '❄ Sacar nieve' : '❄ Poner nieve';
+        btn.textContent = on ? '❄ Pausar efectos' : '❄ Activar efectos';
         if (on && !document.hidden) tick();
       };
       btn.addEventListener('click', () => {
