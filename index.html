@@ -145,7 +145,7 @@
           <p class="text-xs font-semibold tracking-[.3em] text-neon-cyan">COMUNIDAD</p>
           <h2 class="font-display text-2xl sm:text-3xl font-bold">Lo que dicen los gamers</h2>
         </div>
-        <button class="rounded-xl ring-1 ring-neon-violet px-5 py-2.5 text-sm font-semibold text-neon-violet hover:bg-neon-violet hover:text-night-950 transition"><i class="fa-regular fa-comment-dots mr-1"></i> Escribir una opinión</button>
+        <a href="#" data-review-wa target="_blank" rel="noopener" class="rounded-xl ring-1 ring-neon-violet px-5 py-2.5 text-sm font-semibold text-neon-violet hover:bg-neon-violet hover:text-night-950 transition"><i class="fa-regular fa-comment-dots mr-1"></i> Escribir una opinión</a>
       </div>
       <div class="reviews mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4"></div>
     </section>
@@ -289,6 +289,11 @@
     // Se puede cambiar desde Configuración del panel (se actualiza al cargar).
     let WHATSAPP = '5493513429849';
     const waLink = text => WHATSAPP ? `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}` : '#';
+    // "Escribir una opinión": abre WhatsApp con un mensaje listo para completar
+    document.addEventListener('click', e => {
+      const a = e.target.closest('[data-review-wa]');
+      if (a) a.href = waLink('Hola! Quiero dejar mi opinión sobre mi compra en MEFG.TECH 🎮\n\nNombre: \nEstrellas (1 a 5): \nComentario: ');
+    });
     const applyWa = () => document.querySelectorAll('[data-wa]').forEach(a => a.href = waLink(a.dataset.wa));
     applyWa();
 
@@ -745,7 +750,7 @@
 
     const opinionsView = () => viewHeader('Opiniones', 'Lo que dicen los gamers', 'Opiniones de nuestros clientes.', '#22d3ee') + `
       <div class="mt-8 flex justify-end">
-        <button class="rounded-xl ring-1 ring-neon-violet px-5 py-2.5 text-sm font-semibold text-neon-violet hover:bg-neon-violet hover:text-night-950 transition"><i class="fa-regular fa-comment-dots mr-1"></i> Escribir una opinión</button>
+        <a href="#" data-review-wa target="_blank" rel="noopener" class="rounded-xl ring-1 ring-neon-violet px-5 py-2.5 text-sm font-semibold text-neon-violet hover:bg-neon-violet hover:text-night-950 transition"><i class="fa-regular fa-comment-dots mr-1"></i> Escribir una opinión</a>
       </div>
       <div class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">${reviewsHtml()}</div>`;
 
